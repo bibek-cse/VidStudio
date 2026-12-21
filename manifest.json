@@ -1,6 +1,6 @@
 {
-  "name": "VidStudio — offline AI captions",
-  "short_name": "VidStudio",
+  "name": "ShortsStudio — AI Video Editor",
+  "short_name": "ShortsStudio",
   "description": "Turn speech into Hindi, Hinglish or English captions on the lower-middle of your video, offline, then download.",
   "start_url": "./",
   "scope": "./",
