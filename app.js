@@ -515,7 +515,7 @@ $("#loadRefUrl").onclick=()=>importVideoLink("refUrl","refUrlStatus",true);
    play.textContent="Play";
  }
  function build(){
-   stop();resetMovie();
+   stop();resetMovie();$("#storyStatus").textContent="Keep this tab visible during export.";
    const lines=val("storyText").split(/\n/).map(s=>s.trim()).filter(Boolean);
    let count=0;
    scenes=lines.map((line,index)=>{
@@ -571,21 +571,21 @@ $("#loadRefUrl").onclick=()=>importVideoLink("refUrl","refUrlStatus",true);
      if(exporting){
        stream=surface.captureStream(30);
        if(voice){output=ac.createMediaStreamDestination();source.connect(output);stream.addTrack(output.stream.getAudioTracks()[0])}
-       const mimeType=["video/mp4","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+       const mimeType=[voice?"video/webm;codecs=vp8,opus":"video/webm;codecs=vp8","video/webm","video/mp4"].find(t=>MediaRecorder.isTypeSupported(t));
        if(!mimeType)throw Error("Video recording unavailable");
        rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:7000000});
        const chunks=[];
        rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
        let failed=false;
-       rec.onerror=()=>{failed=true};
+       rec.onerror=e=>{failed=e.error?.message||"Encoder unavailable"};
        rec.onstop=()=>{
          finish();
-         if(failed||!chunks.length){status.textContent="Recording failed. Try another browser.";return}
+         if(failed||!chunks.length){status.textContent="Recording failed. "+(failed||"No frames received. Keep the tab visible.");return}
          const a=$("#movie");a.download="AI-explainer."+(mimeType.includes("mp4")?"mp4":"webm");
          a.href=URL.createObjectURL(new Blob(chunks,{type:mimeType}));a.hidden=false;
          status.textContent="Ready to download.";
        };
-       paint(0);rec.start();
+       paint(0);rec.start(500);
      }
      const now=()=>voice?ac.currentTime:performance.now()/1000;
      const zero=now()-offset;source?.start(0,offset);play.textContent="Pause";
