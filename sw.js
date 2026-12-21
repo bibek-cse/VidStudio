@@ -1,23 +1,25 @@
-// App shell cache-first; videos.json network-first so the feed stays fresh.
-const CACHE = "radhe-vani-reels-v3";
-const SHELL = ["./", "index.html", "style.css", "app.js", "evening.mp3", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
+// Offline support: app files cache-first; the AI library and fonts are cached after first use.
+// (Whisper model files are cached separately by transformers.js in the browser cache.)
+const CACHE = "rv-studio-v1";
+const SHELL = ["./", "index.html", "style.css", "app.js", "worker.js", "translit.js", "evening.mp3", "manifest.json",
+  "icons/icon-192.png", "icons/icon-512.png", "fonts/Montserrat.ttf", "fonts/Inter-ExtraBold.otf", "fonts/Lora-Italic.ttf"];
+const RUNTIME = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
+self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys()
+  .then(ks => Promise.all(ks.filter(k => k.startsWith("rv-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin || e.request.method !== "GET") return;
-  if (url.pathname.includes("/data/")) {
-    e.respondWith(fetch(e.request).then(r => {
-      if (!r.ok) throw Error(r.status);
-      const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
-    }).catch(() => caches.match(e.request, {ignoreSearch: true})));
-    return;
-  }
-  if (url.pathname.includes("/originals/")) return;  // let the browser stream videos
-  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request)));
+  const shell = url.origin === location.origin, lib = RUNTIME.includes(url.hostname);
+  if (!shell && !lib) return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: shell }).then(hit => {
+    if (hit && lib) return hit;                       // versioned library + fonts: cache is enough
+    const net = fetch(e.request).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return r;
+    });
+    if (hit) { net.catch(() => {}); return hit; }     // app files: instant from cache, refreshed in background
+    return net;
+  }));
 });

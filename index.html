@@ -1,49 +1,113 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radhe Vani • Reels</title>
-<meta name="description" content="Premanand Ji Maharaj satsang reels, updated automatically. Fan seva page by @12bibekdas · Credit: @BhajanMarg.">
-<meta name="theme-color" content="#000000">
+<title>Radhe Vani Studio · Auto captions</title>
+<meta name="description" content="Free offline video caption editor: speech to Hindi / Hinglish / English captions on the lower-middle of your video, then download.">
+<meta name="theme-color" content="#0d0d10">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="./"><img src="icons/icon-192.png" alt=""><span>Radhe Vani</span></a>
-  <nav>
-    <button data-feed="foryou" class="on">For You</button>
-    <button data-feed="originals">Originals</button>
-    <button data-feed="shorts">Shorts</button>
-    <button data-feed="satsang">Satsang</button>
-  </nav>
-  <div class="icons">
-    <button id="music" aria-pressed="false" aria-label="Background music">♪</button>
-    <button id="infoBtn" aria-label="About">ⓘ</button>
-  </div>
+<header>
+  <b><img src="icons/icon-192.png" alt="">Radhe Vani Studio</b>
+  <span class="pill" id="offline">Offline-ready</span>
 </header>
 
-<main id="reels" aria-live="polite"><p class="msg">लोड हो रहा है… 🙏</p></main>
+<main>
+  <section class="stage">
+    <div class="screen">
+      <canvas id="canvas" width="720" height="1280"></canvas>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="video/*" hidden>
+        <span>＋</span><b>Choose a video</b><small>from your phone or computer</small>
+      </label>
+    </div>
+    <div class="transport" id="transport" hidden>
+      <button id="play" aria-label="Play">▶</button>
+      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek">
+      <span id="time">0:00</span>
+    </div>
+  </section>
 
-<dialog id="info">
-  <h2>Radhe Vani 🙏</h2>
-  <p>सुनो · समझो · अपनाओ — Premanand Ji Maharaj ke satsang, reel style.</p>
-  <p>Independent fan page by <a href="https://www.youtube.com/@12bibekdas" target="_blank" rel="noopener">@12bibekdas</a>. Not official.
-  Satsang and discovered videos play from YouTube's own player, credited to their uploader (<a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">@BhajanMarg</a> for Maharaj Ji's satsang) — rights remain with them. <b>Originals</b> are new Radhe Vani shorts with our own writing and visuals.
-  Background music is Radhe Vani's own instrumental and plays only in this app.</p>
-  <p class="row">
-    <a class="sub" href="https://www.youtube.com/@12bibekdas?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
-    <button id="installBtn" hidden>Install app</button>
-    <a href="https://github.com/bibek-cse/RadheVani" target="_blank" rel="noopener">GitHub</a>
-  </p>
-  <small id="updated"></small>
-  <form method="dialog"><button class="close">Close</button></form>
-</dialog>
+  <section class="panel">
+    <details open>
+      <summary>1 · Video</summary>
+      <label>YouTube link (for the credit line)
+        <input id="yt" type="url" placeholder="https://youtube.com/shorts/…">
+      </label>
+      <p class="hint">Videos are loaded from your device. Only use footage you have the right to edit and post.</p>
+      <div class="row">
+        <label>Layout
+          <select id="layout"><option value="fill">Full screen 9:16</option><option value="card">Card (Jaspal style)</option></select>
+        </label>
+        <label>Trim start <input id="trimStart" type="number" min="0" step="0.1" value="0"></label>
+        <label>Trim end <input id="trimEnd" type="number" min="0" step="0.1" placeholder="end"></label>
+      </div>
+      <label>Headline (top) — put * before the words to highlight
+        <input id="headline" placeholder="Phone ya *bachpan?">
+      </label>
+      <label>Credit <input id="credit" placeholder="Credit: @BhajanMarg"></label>
+      <label>Watermark <input id="mark" value="@12bibekdas"></label>
+    </details>
 
-<audio id="bgm" src="evening.mp3" loop preload="none"></audio>
-<script src="app.js"></script>
+    <details open>
+      <summary>2 · Auto captions (offline AI)</summary>
+      <div class="row">
+        <label>Model
+          <select id="model">
+            <option value="Xenova/whisper-tiny">Tiny · 40 MB · fastest</option>
+            <option value="Xenova/whisper-base" selected>Base · 80 MB · better</option>
+            <option value="Xenova/whisper-small">Small · 250 MB · best Hindi</option>
+          </select>
+        </label>
+        <label>Speech
+          <select id="lang"><option value="hindi">Hindi</option><option value="english">English</option><option value="">Auto</option></select>
+        </label>
+        <label>Captions in
+          <select id="script"><option value="hinglish">Hinglish (Roman)</option><option value="hindi">हिन्दी</option><option value="english">English (translate)</option></select>
+        </label>
+      </div>
+      <button id="transcribe" class="primary" disabled>✨ Generate captions</button>
+      <div class="progress" id="progress" hidden><i></i><span></span></div>
+      <p class="hint">First use downloads the model once; after that it works without internet. Nothing is uploaded.</p>
+    </details>
+
+    <details open>
+      <summary>3 · Captions</summary>
+      <div class="row">
+        <label>Style <select id="style"><option value="word">Word by word</option><option value="line">Whole line</option></select></label>
+        <label>Words per caption <input id="wpc" type="number" min="1" max="6" value="3"></label>
+        <label>Size <input id="size" type="range" min="34" max="80" value="54"></label>
+        <label>Height <input id="pos" type="range" min="45" max="85" value="66"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="autoHi" checked> Highlight one key word in yellow</label>
+      <div id="cues" class="cues"><p class="hint">Captions appear here. Tap text to edit; *word = yellow.</p></div>
+      <div class="row">
+        <button id="addCue">＋ Caption at playhead</button>
+        <button id="srt" disabled>⤓ SRT</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>4 · Music</summary>
+      <label class="check"><input type="checkbox" id="music"> Add soft instrumental (Radhe Vani original)</label>
+      <label>Music level <input id="musicVol" type="range" min="0" max="0.5" step="0.01" value="0.12"></label>
+      <label>Voice level <input id="voiceVol" type="range" min="0" max="1.5" step="0.05" value="1"></label>
+    </details>
+
+    <button id="export" class="primary big" disabled>⤓ Export & download video</button>
+    <div class="progress" id="exportProgress" hidden><i></i><span></span></div>
+    <a id="download" class="primary big ok" hidden>Download</a>
+    <p class="hint" id="exportHint">Export plays the video once in real time (keep this tab open). MP4 where your browser supports it, otherwise WebM.</p>
+  </section>
+</main>
+
+<video id="video" playsinline preload="auto" crossorigin="anonymous" hidden></video>
+<script type="module" src="app.js"></script>
 </body>
 </html>
