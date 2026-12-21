@@ -351,8 +351,9 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 document.fonts?.load(FONT_CAP(54)).then(() => draw());
 draw();
 
-$("#reference").onchange = async e => {
- const file=e.target.files[0]; if(!file)return;
+$("#reference").onchange = e => analyseReference(e.target.files[0]);
+async function analyseReference(file) {
+ if(!file)return;
  const status=$("#refStatus"), v=document.createElement("video"), url=URL.createObjectURL(file);
  v.muted=true; v.preload="auto"; v.src=url;
  try {
@@ -372,3 +373,27 @@ $("#reference").onchange = async e => {
 };
 $("#applyReference").onclick=()=>{if(!S.reference)return;$("#layout").value=S.reference.height>S.reference.width?"fill":"card";$("#zoom").value=S.reference.meanFrameChange>20?3:7;$("#grade").value=S.reference.brightness<90?"none":"cinema";draw();};
 $("#projectSave").onclick=()=>{const settings={};for(const id of ["layout","headline","credit","mark","style","wpc","size","pos","accent","zoom","grade","trimStart","trimEnd","musicVol","voiceVol","resolution"])settings[id]=val(id);save(new Blob([JSON.stringify({version:1,settings,cues:S.cues,reference:S.reference},null,2)],{type:"application/json"}),"shortsstudio-project.json");};
+
+async function importVideoLink(inputId,statusId,isReference){
+ const status=$("#"+statusId),button=$("#"+(isReference?"loadRefUrl":"loadSourceUrl"));
+ button.disabled=true;
+ try{
+ const u=new URL(val(inputId).trim());if(!["https:","http:"].includes(u.protocol))throw new Error("Use an HTTP or HTTPS video URL.");
+ const host=u.hostname.toLowerCase();
+ if(host==="youtu.be"||host==="youtube.com"||host.endsWith(".youtube.com")){
+ if(!isReference){$("#yt").value=u.href;await $("#yt").onchange();}
+ const id=host==="youtu.be"?u.pathname.split("/")[1]:u.searchParams.get("v")||u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1];
+ const frame=$("#"+(isReference?"refEmbed":"sourceEmbed"));
+ if(id&&/^[\w-]{11}$/.test(id)){frame.src="https://www.youtube-nocookie.com/embed/"+id;frame.hidden=false;}
+ status.textContent="YouTube link saved for preview"+(isReference?"":" and credit")+". To edit or analyse frames, upload an authorized video file (or direct media URL).";return;
+ }
+ status.textContent="Loading video from link…";
+ const response=await fetch(u.href,{mode:"cors",credentials:"omit"});if(!response.ok)throw new Error("HTTP "+response.status);
+ const blob=await response.blob();if(!blob.type.startsWith("video/"))throw new Error("Link must return a video file, not a webpage.");
+ const file=new File([blob],u.pathname.split("/").pop()||"linked-video.mp4",{type:blob.type});
+ if(isReference)await analyseReference(file);else loadFile(file);
+ status.textContent="Video imported: "+file.name;
+ }catch(err){status.textContent="Unable to import: "+err.message+". Try a direct video URL with CORS enabled or upload the file.";}finally{button.disabled=false;}
+}
+$("#loadSourceUrl").onclick=()=>importVideoLink("sourceUrl","sourceUrlStatus",false);
+$("#loadRefUrl").onclick=()=>importVideoLink("refUrl","refUrlStatus",true);
