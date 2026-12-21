@@ -26,6 +26,12 @@ Run python -m http.server 8000 in the repository and open http://localhost:8000.
 
 Select 1–60 seconds, set the speaker position and zoom, and check the entire cut. Face detection depends on the browser. Tap the face or use sliders for manual framing. Make separate cuts for changes of speaker. The crop does not track movement.
 
-Write short Hinglish cues with cut-relative seconds, e.g. `0-1.5 Pehle *socho`. Without an end time a phrase lasts until the next cue or end of cut. Import a full-source SRT after choosing the range. Only overlapping cues are kept and timestamps are rebased. Review and transliterate the text yourself. The gold highlight advances evenly across words within a cue. It is not speech recognition.
+Write short Hinglish cues with cut-relative seconds, e.g. `0-1.5 Pehle *socho`. Without an end time a phrase lasts until the next cue or end of cut. Import a full-source SRT after choosing the range. Only overlapping cues are kept and timestamps are rebased. Review and transliterate the text yourself. In Word by word mode the gold highlight advances evenly across words within a cue. It is not speech recognition.
 
 Export runs in real time in the foreground. Download the 720 × 1280 MP4 or WebM selected by the browser. Source audio is included when supported. Check sync and attribution before publishing. The bundled sample is a silent original typography exercise. No YouTube recording is included.
+
+### Presentation presets
+
+Use Headline + speaker for a wider crop and a separate question above it. Full-screen speaker uses the entire 9:16 frame. The hook is editorial text and stays out of the speech SRT. For captions choose Key phrase, Bold italic CAPS or Word by word. A leading asterisk selects emphasis in the first two styles. Caption height is adjustable to keep the speaker's mouth visible.
+
+Split into phrases breaks longer cues into small groups, usually two to four words. It estimates internal timing from word counts and retains cue boundaries and gaps. Check every split against the spoken delivery before downloading. No third-party logo or recording is bundled.

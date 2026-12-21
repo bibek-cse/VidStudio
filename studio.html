@@ -31,6 +31,9 @@ canvas{max-width:100%;width:min(100%,39vh);height:auto;background:black;border-r
 #credit{font-size:16px}
 #refname{overflow-wrap:anywhere}
 @media(max-width:720px){.work{display:flex;flex-direction:column;gap:0}aside{order:-1;position:static;width:100%}.fields{width:100%}canvas{width: min(56vw,28vh)}.bar{font-size:14px}h1{font-size:28px}button.primary{font-size:14px;padding:10px 14px}}
+#words h2:nth-of-type(2){margin-top:24px}select{max-width:100%}
+@media(max-width:720px){aside{display:grid;grid-template-columns:48% 1fr;gap:8px;align-items:center;top:0;position:sticky;background:#100e17f7;z-index:2;padding:8px 0;border-bottom:1px solid var(--edge)}aside canvas{grid-row:1/6;margin:0 auto;width:min(100%,17vh)}aside small,aside a,#msg{font-size:12px;line-height:1.25;margin:0}#out{gap:6px}aside button{padding:6px!important}}
+@media(max-height:600px){aside{position:static}}
 </style></head>
 <body><header><div class="bar wrap"><a href="./" class="brand"><img src="lotus.webp" alt="">Radhe Vani</a><a href="./#library">← Library</a></div></header>
 <main class="wrap">
@@ -55,12 +58,18 @@ canvas{max-width:100%;width:min(100%,39vh);height:auto;background:black;border-r
 <label>Zoom<input id="zoom" type="range" min="1" max="3" step=".05" value="1"></label>
 <small>Choose a 1–60 second excerpt. Tap the speaker’s face in the source frame, then adjust the crop. Framing stays fixed during this cut.</small>
 </fieldset>
-<fieldset id="words"><h2>03 &nbsp; On-screen captions</h2>
+<fieldset id="words"><h2>03 &nbsp; Presentation</h2>
+<label>Shorts layout <select id="layout"><option value="lesson">Headline + speaker</option><option value="portrait">Full-screen speaker</option></select></label>
+<label id="headline">Editorial hook · separate from speech<input id="hook" maxlength="54" placeholder="Man ko *shaant kaise karein?"></label>
+<label>Caption style <select id="style"><option value="phrase">Key phrase</option><option value="bold">Bold italic · CAPS</option><option value="karaoke">Word by word</option></select></label>
+<label>Caption height<input id="level" type="range" min="55" max="70" value="62"></label>
+<small>Keep the face clear. Start with one question and cut after the complete answer. Highlight a keyword with *.</small>
+<h2>04 &nbsp; On-screen captions</h2>
 <label>Seconds from the cut start, then spoken Hinglish. One phrase per line. Use * before a word for emphasis.</label>
 <label>Import source SRT (full video timings, any language)<input type="file" id="import" accept=".srt"></label>
-<small>Set your cut first. Check the imported words and rewrite in Hinglish. Example: 0-1.5 Pehle *socho</small>
+<small>Set your cut first. Split long lines into 2–4 words, then check timing. Check the imported words and rewrite in Hinglish. Example: 0-1.5 Pehle *socho</small>
 <textarea id="lines" rows="7" spellcheck="false" placeholder="0 Apne man ko&#10;1.5 *shaant kaise karein?"></textarea>
-<div class="rows"><button id="stamp">+ Current time</button><button id="subs">↓ SRT</button></div>
+<div class="rows"><button id="split">Split into phrases</button><button id="stamp">+ Current time</button><button id="subs">↓ SRT</button></div>
 <label>On-screen source credit<input id="credit" maxlength="60" value="Radhe Vani original"></label>
 <small>Transcribe the selected speech accurately. Don’t present your own commentary as Maharaj Ji’s words. Check the source credit before exporting.</small></fieldset>
 </div>
