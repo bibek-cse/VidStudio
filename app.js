@@ -654,7 +654,7 @@ function check(job){if(job.signal.aborted)throw Error("Cancelled.")}
 function speech(job,model,audio){
  return new Promise((resolve,reject)=>{
   job.reject=reject;
-  if(!worker)worker=new Worker("worker.js?v=11.1",{type:"module"});
+  if(!worker)worker=new Worker("worker.js?v=11.2",{type:"module"});
   worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null;reject(Error("Speech engine unavailable. Connect once to prepare it."))};
   const files={};
   worker.onmessage=({data})=>{
@@ -668,6 +668,37 @@ function speech(job,model,audio){
   };
   worker.postMessage({type:audio?"run":"prepare",model,language:val("lang")||null,task:val("script")==="english"?"translate":"transcribe",audio},audio?[audio.buffer]:[])
  })
+}
+// Confirm each asset in Cache Storage, including the inference runtime.
+// Some browsers only cache requests made directly by the controlling page.
+const runtimeCache="shortsstudio-runtime-v1";
+const speechJS="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
+function modelAssets(id){
+ if(id==="face")return [faceScript,faceWeights+"/tiny_face_detector_model-weights_manifest.json",faceWeights+"/tiny_face_detector_model-shard1"];
+ const prefix=id.endsWith("-small")?"https://huggingface.co/"+id+"/resolve/main/":new URL("models/"+id+"/",location.href).href;
+ return [speechJS,speechJS+"/dist/ort-wasm-simd-threaded.jsep.mjs",speechJS+"/dist/ort-wasm-simd-threaded.jsep.wasm",
+   ...["config.json","preprocessor_config.json","generation_config.json","tokenizer.json","tokenizer_config.json",
+       "onnx/encoder_model_quantized.onnx","onnx/decoder_model_merged_quantized.onnx"].map(f=>prefix+f)]
+}
+async function storeModel(job,id){
+ const cache=await caches.open(runtimeCache),assets=modelAssets(id);
+ for(const [i,url] of assets.entries()){
+   check(job);
+   if(await cache.match(url,{ignoreVary:true}))continue;
+   const label=url.split('/').pop();
+   notifyJob("Saving "+(i+1)+" of "+assets.length+" · "+label);
+   let failure;
+   for(let attempt=0;attempt<2;attempt++){
+    check(job);
+    try{
+      const response=await fetch(url,{signal:job.signal,credentials:"omit"});
+      if(!response.ok||response.status===206||response.headers.get("content-type")?.includes("text/html"))throw Error("HTTP "+response.status);
+      if(!(await cache.match(url,{ignoreVary:true})))await cache.put(url,response);
+      failure=null;break
+    }catch(e){failure=e}
+   }
+   if(failure)throw Error("Could not save "+label+". "+failure.message+". Check your connection and device storage, then retry.")
+ }
 }
 async function faceModel(job){
  if(detector)return detector;
@@ -685,7 +716,7 @@ async function faceModel(job){
  await api.tf.setBackend("cpu");
  await api.tf.ready?.();
  await api.nets.tinyFaceDetector.loadFromUri(faceWeights);
- const options=new api.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.5});
+ const options=new api.TinyFaceDetectorOptions({inputSize:160,scoreThreshold:.5});
  detector=async canvas=>{
    const detections=await api.detectAllFaces(canvas,options);
    return detections.map(d=>d.box).sort((a,b)=>b.width*b.height-a.width*a.height)[0]
@@ -697,7 +728,7 @@ async function follow(job,start,end){
  const model=await faceModel(job),v=document.createElement('video'),c=document.createElement("canvas");
  const scale=Math.min(1,512/Math.max(video.videoWidth,video.videoHeight));
  c.width=Math.round(video.videoWidth*scale);c.height=Math.round(video.videoHeight*scale);
- const x=c.getContext("2d"),samples=Math.max(2,Math.min(180,Math.ceil((end-start)*2)));
+ const x=c.getContext("2d"),samples=Math.max(2,Math.min(120,Math.ceil((end-start)*1.5)));
  const faces=[];v.playsInline=v.muted=true;v.src=video.src;
  job.signal.addEventListener("abort",()=>release(v),{once:true});
  try{
@@ -726,12 +757,13 @@ async function runAI(kind,setup=false){
   progress(bar,0,"This sample has music only. Open a video with speech or edit the sample captions.");return
  }
  if(!setup&&!selectionOK())return toast("Select a video and a valid trim range.");
- if(setup&&!shellReady){
+ if(setup&&(!shellReady||!window.caches)){
   $("#modelStatus").textContent="Offline files are not ready. Connect and reopen this page first.";return
  }
  const job=busy=new AbortController();job.kind=kind;job.setup=setup;
  video.pause();lockJob(true);const start=trimStart(),end=trimEnd(),generation=S.generation,script=val("script");
  try{
+  if(setup){await storeModel(job,kind);check(job)}
   if(kind==="face"){
     if(setup)await faceModel(job);
     else await follow(job,start,end)
@@ -769,23 +801,16 @@ function connection(){
  $("#offline span").textContent=!navigator.onLine?"Offline":shellReady?"Saved offline":"Offline setup";
 }
 async function refreshSetup(){
- let requests=[];
- try{
-   const names=await caches.keys();
-   for(const key of names.filter(k=>/^(transformers|shortsstudio-runtime)/.test(k))){
-    const cache=await caches.open(key);requests.push(...(await cache.keys()).map(r=>r.url))
-   }
- }catch{}
+ const cache=window.caches?await caches.open(runtimeCache).catch(()=>null):null;
  $("#appState").textContent=shellReady?"Editor and sample saved on this device.":"Editor files are not confirmed yet. Stay online during the first visit.";
  const models=$("#models"),ready=new Set();models.replaceChildren();
  for(const [i,id] of modelIds.entries()){
-  const saved=id==="face"?
-    requests.includes(faceScript)&&["shard1","weights_manifest.json"].every(name=>requests.some(r=>r.endsWith("tiny_face_detector_model-"+name))):
-    ["encoder_model_quantized.onnx","decoder_model_merged_quantized.onnx","tokenizer.json","config.json"].every(name=>
-      requests.some(r=>r.includes("/"+id+"/")&&r.endsWith("/"+name)));
+  const assets=modelAssets(id);
+  const stored=cache?(await Promise.all(assets.map(async url=>!!(await cache.match(url,{ignoreVary:true}))))).filter(Boolean).length:0;
+  const saved=stored===assets.length;
   if(saved)ready.add(id);
   const div=make("div","","line"),info=make("div",["Whisper Tiny","Whisper Base","Whisper Small","Face detector"][i]);
-  info.append(make("small",[ "~40 MB","~80 MB","~250 MB","Tiny Face · CPU"][i]+(saved?" · Model files saved":"")));
+  info.append(make("small",[ "~40 MB","~80 MB","~250 MB","Tiny Face · CPU"][i]+(saved?" · Model files saved":stored?" · "+stored+"/"+assets.length+" files":"")));
   const btn=make("button",saved?"Load":"Prepare");btn.onclick=()=>runAI(id,true);btn.disabled=!!busy;
   div.append(info,btn);models.append(div)
  }
@@ -793,12 +818,12 @@ async function refreshSetup(){
 }
 $("#offline").onclick=$("#setup").onclick=()=>{
  if(busy)return;
- video.pause();pauseStory();dialog.showModal();refreshSetup()
+ video.pause();pauseStory();$("#modelStatus").textContent="";dialog.showModal();refreshSetup()
 };
 addEventListener("online",connection);addEventListener("offline",connection);connection();
 if("serviceWorker" in navigator){
  async function checkShell(){
-   const name="shortsstudio-v111";
+   const name="shortsstudio-v112";
    if(!(await caches.keys()).includes(name))return;
    const cache=await caches.open(name);
    shellReady=!!(await cache.match(new URL("app.js",location.href)))&&!!(await cache.match(new URL(mediaPath,location.href)));

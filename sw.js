@@ -1,5 +1,5 @@
 // Reuse on-device models across releases without caching private media.
-const CACHE = "shortsstudio-v111";
+const CACHE = "shortsstudio-v112";
 const RUNTIME = "shortsstudio-runtime-v1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "worker.js", "translit.js",
   "evening.mp3", "manifest.json", "logo.svg", "icons/preview.mp4", "icons/icon-192.png",
@@ -33,8 +33,8 @@ self.addEventListener("fetch",event=>{
   if(!shell&&!dependency)return;
   event.respondWith((async()=>{
     const cache=await caches.open(shell?CACHE:RUNTIME),key=shell?path:request;
-    const hit=await cache.match(key);
-    if(hit&&(dependency||request.mode!=="navigate"&&(!url.search||url.search==="?v=11.1")))return hit;
+    const hit=await cache.match(key,{ignoreVary:dependency});
+    if(hit&&(dependency||request.mode!=="navigate"&&(!url.search||url.search==="?v=11.2")))return hit;
     try{
       const response=await fetch(request);
       if(response.ok||(!shell&&response.type==="opaque"&&request.destination==="script")){
