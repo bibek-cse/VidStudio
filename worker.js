@@ -2,7 +2,10 @@
 // is stored in the browser cache, and afterwards runs fully offline on this device.
 import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
-env.allowLocalModels = false;
+// Models are served from this site (/models, bundled at deploy time) and fall back to Hugging Face.
+env.allowLocalModels = true;
+env.localModelPath = new URL("./models/", self.location.href).href;
+env.allowRemoteModels = true;
 env.useBrowserCache = true;
 
 let asr = null, loaded = "";

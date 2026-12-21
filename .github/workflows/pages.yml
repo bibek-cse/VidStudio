@@ -1,0 +1,59 @@
+name: Deploy studio
+
+# Publishes the site with the Whisper models bundled under /models, so the first model
+# download comes from GitHub Pages (fast) instead of Hugging Face. Nothing is committed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: whisper-q8-${{ hashFiles('.github/workflows/pages.yml') }}
+      - name: Fetch Whisper models (tiny, base)
+        run: |
+          set -e
+          for m in whisper-tiny whisper-base; do
+            d="models/Xenova/$m"; mkdir -p "$d/onnx"
+            for f in config.json generation_config.json preprocessor_config.json tokenizer.json tokenizer_config.json \
+                     special_tokens_map.json added_tokens.json normalizer.json \
+                     onnx/encoder_model_quantized.onnx onnx/decoder_model_merged_quantized.onnx; do
+              [ -s "$d/$f" ] && continue
+              curl -fsSL --retry 3 "https://huggingface.co/Xenova/$m/resolve/main/$f" -o "$d/$f" || rm -f "$d/$f"
+            done
+            ls -la "$d" "$d/onnx"
+          done
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp -r index.html style.css app.js worker.js translit.js sw.js manifest.json evening.mp3 icons fonts .nojekyll _site/
+          cp -r models _site/models
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
