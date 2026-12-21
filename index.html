@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VidStudio · Offline AI captions</title>
+<title>ShortsStudio · AI Video Editor</title>
 <meta name="description" content="Free offline video caption editor: speech to Hindi / Hinglish / English captions on the lower-middle of your video, then download.">
 <meta name="theme-color" content="#0d0d10">
 <link rel="manifest" href="manifest.json">
@@ -15,7 +15,7 @@
 </head>
 <body>
 <header>
-  <b><img src="logo.svg" alt=""><span>Vid<span class="y">Studio</span></span></b>
+  <b><img src="logo.svg" alt=""><span>Shorts<span class="y">Studio</span></span></b>
   <span class="pill" id="offline">Offline-ready</span>
 </header>
 
@@ -37,7 +37,10 @@
 
   <section class="panel">
     <details open>
-      <summary>1 · Video</summary>
+      <summary>1 · Video & editing style</summary>
+      <label>Editing preset <select id="preset"><option value="custom">Custom</option><option value="spiritual">Spiritual / motivational</option><option value="documentary">News / documentary</option><option value="cinematic">Cinematic Shorts</option></select></label>
+      <div class="row"><label>Colour grade <select id="grade"><option value="none">Original</option><option value="warm">Warm</option><option value="cinema">Cinematic</option></select></label><label>Smooth zoom (%) <input id="zoom" type="range" min="0" max="15" value="0"></label></div>
+      <p class="hint">Colour grade and zoom apply to full-screen layout.</p>
       <label>YouTube link (for the credit line)
         <input id="yt" type="url" placeholder="https://youtube.com/shorts/…">
       </label>
@@ -86,6 +89,7 @@
         <label>Size <input id="size" type="range" min="34" max="80" value="54"></label>
         <label>Height <input id="pos" type="range" min="45" max="85" value="66"></label>
       </div>
+      <label>Caption highlight <input id="accent" type="color" value="#ffd400"></label>
       <label class="check"><input type="checkbox" id="autoHi" checked> Highlight one key word in yellow</label>
       <div id="cues" class="cues"><p class="hint">Captions appear here. Tap text to edit; *word = yellow.</p></div>
       <div class="row">
@@ -96,11 +100,13 @@
 
     <details>
       <summary>4 · Music</summary>
-      <label class="check"><input type="checkbox" id="music"> Add soft instrumental (VidStudio original)</label>
+      <label>Upload licensed background music <input id="musicFile" type="file" accept="audio/*"></label><p class="hint" id="musicStatus">Optional: choose your own music.</p>
+      <label class="check"><input type="checkbox" id="music"> Add soft instrumental (ShortsStudio original)</label>
       <label>Music level <input id="musicVol" type="range" min="0" max="0.5" step="0.01" value="0.12"></label>
       <label>Voice level <input id="voiceVol" type="range" min="0" max="1.5" step="0.05" value="1"></label>
     </details>
 
+    <details><summary>5 · External editing tools</summary><p class="hint">Optional online tools. These links open external services; no accounts or APIs are connected automatically.</p><p><a href="https://runwayml.com/" target="_blank" rel="noopener">Runway — video enhancement</a></p><p><a href="https://vidiq.com/" target="_blank" rel="noopener">vidIQ — reference analysis</a></p></details>
     <button id="export" class="primary big" disabled>⤓ Export & download video</button>
     <div class="progress" id="exportProgress" hidden><i></i><span></span></div>
     <a id="download" class="primary big ok" hidden>Download</a>
