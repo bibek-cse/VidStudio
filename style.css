@@ -114,3 +114,6 @@ h3{margin:0 0 6px;max-height:3em;overflow:auto}
 }
 @media(max-width:450px){.bar:has(#installBtn:not([hidden])) nav{display:none}.bar{justify-content:space-between}.subscribe{margin-left:0}.brand{white-space:nowrap}}
 @media(max-width:350px){.brand{font-size:18px}.brand img{width:30px}.subscribe{padding:7px}.intro small{display:block}}
+.studioLink{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:11px 16px;margin:16px 0 -4px;border:1px solid #584430;background:#291f24;color:var(--gold);border-radius:14px;font-size:14px}
+.studioLink span{font-size:12px;color:#ffeac4}
+.cut{display:block;font-size:14px;color:#eee;padding:8px 0}

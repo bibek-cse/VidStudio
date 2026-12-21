@@ -6,9 +6,9 @@ An independent fan project inspired by Shri Hit Premanand Govind Sharan Ji Mahar
 
 ## Originals
 
-Four silent, 20-second readings combine original editorial writing with static AI illustrations. Select a topic, open the reader and use the language button to switch between Hindi, English and both. The SRT button saves the selected track for your own edit. The writing is commentary, never a transcript or a quotation from Maharaj Ji.
+Four silent, 20-second readings combine original editorial writing with static AI illustrations. Select a topic, open the reader and use the language button to switch between Hinglish, Hindi, English and both. The SRT button saves the selected track for your own edit. The writing is commentary, never a transcript or a quotation from Maharaj Ji.
 
-To add a reading, append a title and five Hindi/English pairs to episodes in app.js. Each cue is four seconds. A single asterisk starts the saffron highlight and is omitted from the subtitle file.
+To add a reading, append a matching entry to hinglish and a title and five Hindi/English pairs to episodes in app.js. Each cue is four seconds. A single asterisk starts the saffron highlight and is omitted from the subtitle file.
 
 ## Satsang library
 
@@ -19,3 +19,13 @@ The feed does not establish who owns all underlying rights. Attribution is not p
 ## Preview
 
 Run python -m http.server 8000 in the repository and open http://localhost:8000. Bump the Radhe Vani cache version in sw.js when changing cached assets.
+
+## Shorts Studio
+
+[Open the editor](https://bibek-cse.github.io/RadheVani/studio.html) or use Select clip on any source. Preview the approximate excerpt in the official YouTube player. YouTube links supply a reference and attribution only. For in-app editing select a matching video you have permission to edit. Use the YouTube mobile Remix workflow separately where enabled.
+
+Select 1–60 seconds, set the speaker position and zoom, and check the entire cut. Face detection depends on the browser. Tap the face or use sliders for manual framing. Make separate cuts for changes of speaker. The crop does not track movement.
+
+Write short Hinglish cues with cut-relative seconds, e.g. `0-1.5 Pehle *socho`. Without an end time a phrase lasts until the next cue or end of cut. Import a full-source SRT after choosing the range. Only overlapping cues are kept and timestamps are rebased. Review and transliterate the text yourself. The gold highlight advances evenly across words within a cue. It is not speech recognition.
+
+Export runs in real time in the foreground. Download the 720 × 1280 MP4 or WebM selected by the browser. Source audio is included when supported. Check sync and attribution before publishing. The bundled sample is a silent original typography exercise. No YouTube recording is included.

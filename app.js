@@ -27,7 +27,13 @@ const episodes = [
  ["आज वो काम *आप कर लीजिए।","Take that task on yourself today."],
  ["कल भी याद रहे, *तो आदत बन जाए।","Remember again tomorrow. Let it become a habit."]]]
 ];
-let episode=0, clock, started, elapsed=0, lang=0;
+const hinglish=[
+ ["Man ko *shaant kaise karein?", "Haath mein mala hai. *Man kahaan hai?", "Shayad kal ki *kisi baat mein.", "Focus hata? *Khud ko mat daanto.", "Agla manka. *Phir se shuru karo."],
+ ["Bachche ko *aapka time chahiye.", "Usne kaha, *meri baat suno.", "Hum bole, *bas ek minute.", "Phone rakho. Poochho, *phir kya hua?", "Is baar *poori baat suno."],
+ ["Gusse mein *kya bolein?", "Reply likh liya? *Abhi send mat karo.", "Socho, *kis baat se hurt hua?", "“Tum hamesha” ki jagah *“Mujhe bura laga.”", "Phir poochho, *baat karein?"],
+ ["Seva *kahaan se shuru karein?", "Aaj dinner ke baad *zara rukna.", "Roz aakhri plate *kaun uthata hai?", "Aaj woh kaam *aap kar lo.", "Kal phir karo. *Aadat ban jaayegi."]
+];
+let episode=0, clock, started, elapsed=0, lang=3;
 const marked = s=>s.split('*').map((x,i)=>i?'<mark>'+esc(x)+'</mark>':esc(x)).join('');
 function select(i){
  episode=i;
@@ -37,10 +43,10 @@ function select(i){
 $('#episodes').onclick=e=>{const b=e.target.closest('button');if(b)select(+b.dataset.episode)};
 function paint(){
  const [hi,en]=episodes[episode][1][Math.min(4,Math.floor(elapsed/4))];
- $('#hi').innerHTML=marked(hi);$('#en').textContent=en;
- $('#hi').hidden=lang===2;$('#en').hidden=lang===1;
+ $('#hi').innerHTML=marked(lang===3?hinglish[episode][Math.min(4,Math.floor(elapsed/4))]:hi);$('#en').textContent=en;
+ $('#hi').hidden=lang===2;$('#en').hidden=lang===1||lang===3;
  $('#time').value=elapsed;
- $('#lang').textContent=['हिन्दी + EN','हिन्दी','English'][lang];
+ $('#lang').textContent=['हिन्दी + EN','हिन्दी','English','Hinglish'][lang];
 }
 function stop(){
  clearInterval(clock);clock=null;
@@ -56,13 +62,13 @@ $('#begin').onclick=()=>{$('#reading').showModal();elapsed=0;play()};
 $('#reading').onclose=stop;
 $('#pause').onclick=()=>clock?stop():play();
 $('#next').onclick=()=>{select((episode+1)%episodes.length);elapsed=0;play()};
-$('#lang').onclick=()=>{lang=(lang+1)%3;paint()};
+$('#lang').onclick=()=>{lang=(lang+1)%4;paint()};
 $('#time').oninput=e=>{elapsed=+e.target.value;started=performance.now()-elapsed*1000;paint();if(!clock)stop()};
 $('#srt').onclick=()=>{
  const stamp=s=>'00:00:'+String(s).padStart(2,'0')+',000';
- const data=episodes[episode][1].map(([h,e],n)=>[n+1,stamp(n*4)+' --> '+stamp(n*4+4),...[lang!==2?h.replace('*',''):'',lang!==1?e:''].filter(Boolean),''].join('\r\n')).join('\r\n');
+ const data=episodes[episode][1].map(([h,e],n)=>[n+1,stamp(n*4)+' --> '+stamp(n*4+4),...(lang===3?[hinglish[episode][n].replace('*','')]:[lang!==2?h.replace('*',''):'',lang!==1?e:''].filter(Boolean)),''].join('\r\n')).join('\r\n');
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'application/x-subrip;charset=utf-8'}));
- link.download='RadheVani-0'+(episode+1)+'-'+['hi-en','hi','en'][lang]+'.srt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+ link.download='RadheVani-0'+(episode+1)+'-'+['hi-en','hi','en','hinglish'][lang]+'.srt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 };
 select(0);
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -83,7 +89,7 @@ function render(){
  $('#grid').innerHTML=list.map((v,i)=>`<article><button class="open" data-i="${i}">
  <span class="poster"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><b>${v.short?'Shorts':'Video'}</b><i>▶</i></span>
  <strong>${esc(clean(v))}</strong></button>
- <div class="by">${source(v)}</div><small>${views(v)} · ${esc((v.published||'').slice(0,10))}</small></article>`).join('');
+ <div class="by">${source(v)}</div><a class="cut" href="studio.html?v=${v.id}">✂ Select clip</a><small>${views(v)} · ${esc((v.published||'').slice(0,10))}</small></article>`).join('');
  $('#grid').querySelectorAll('img').forEach(img=>img.onerror=()=>img.hidden=true);
  $('#status').textContent=list.length?'':all.length?'इस फ़िल्टर में कोई वीडियो नहीं मिला।':'वीडियो उपलब्ध नहीं हैं। कृपया फिर कोशिश करें।';
 }
