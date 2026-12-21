@@ -58,7 +58,7 @@ function loop() {
 }
 const trimStart = () => Math.max(0, num("trimStart") || 0);
 const trimEnd = () => Math.min(video.duration || 1e9, num("trimEnd") || video.duration || 1e9);
-document.querySelectorAll("input,select").forEach(el => el.addEventListener("input", () => { if (video.paused) draw(); }));
+document.querySelectorAll("#editor input,#editor select").forEach(el => el.addEventListener("input", () => { if (video.paused) draw(); }));
 
 // ---------------------------------------------------------------- drawing
 function cover(img, iw, ih, x, y, w, h) {
@@ -380,6 +380,13 @@ async function importVideoLink(inputId,statusId,isReference){
  try{
  const u=new URL(val(inputId).trim());if(!["https:","http:"].includes(u.protocol))throw new Error("Use an HTTP or HTTPS video URL.");
  const host=u.hostname.toLowerCase();
+ $("#"+(isReference?"refEmbed":"sourceEmbed")).hidden=true;
+ if(host==="facebook.com" || host.endsWith(".facebook.com") || host==="fb.watch"){
+   const link=document.createElement("a");
+   link.href=u.href;link.rel="noopener noreferrer";link.target="_blank";link.textContent="Open on Facebook";
+   status.replaceChildren(link," · Upload an authorized file for frame analysis or editing. For animated news, select AI explainer above.");
+   return;
+ }
  if(host==="youtu.be"||host==="youtube.com"||host.endsWith(".youtube.com")){
  if(!isReference){$("#yt").value=u.href;await $("#yt").onchange();}
  const id=host==="youtu.be"?u.pathname.split("/")[1]:u.searchParams.get("v")||u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1];
@@ -397,3 +404,202 @@ async function importVideoLink(inputId,statusId,isReference){
 }
 $("#loadSourceUrl").onclick=()=>importVideoLink("sourceUrl","sourceUrlStatus",false);
 $("#loadRefUrl").onclick=()=>importVideoLink("refUrl","refUrlStatus",true);
+
+
+// Original vector scenes. The same clock drives preview, scrubbing and recording.
+{
+ const surface=$("#toon"), g=surface.getContext("2d"), seek=$("#scrub"), play=$("#watch");
+ const ink="#10152c", gold="#ffda50", mint="#69f4d7", coral="#ff7469", white="#fff9ec";
+ g.scale(3,3);
+ g.lineJoin=g.lineCap="round";
+ const box=(x,y,w,h,r,c,b=2)=>{
+   g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();
+   if(b){g.lineWidth=b;g.strokeStyle=ink;g.stroke()}
+ };
+ function type(s,x,y,size,color,max=308,stroke=0){
+   g.font='900 '+size+'px "RV Head",sans-serif';g.textAlign="center";g.textBaseline="middle";
+   if(stroke){g.lineWidth=stroke;g.strokeStyle=ink;g.strokeText(s,x,y,max)}
+   g.fillStyle=color;g.fillText(s,x,y,max);
+ }
+ let scenes=[],duration=0,voice=null,ac,source,raf,recording=false;
+ function paint(p){
+   const time=p*duration;
+   $("#clock").textContent=time.toFixed(1)+" / "+duration.toFixed(1)+" s";
+   seek.value=p;
+   if(!scenes.length){g.clearRect(0,0,360,640);return}
+   const scene=scenes.find(a=>a.end>time)||scenes.at(-1);
+   const {index:i,title,words}=scene, f=(time-scene.start)/(scene.end-scene.start);
+   const last=i===scenes.length-1 && i>0, mode=i%5;
+   const bg=g.createLinearGradient(0,0,0,640);
+   bg.addColorStop(0,"#131935");bg.addColorStop(.66,["#8471ce","#428090","#ba626d","#4860bb","#348782"][mode]);bg.addColorStop(1,ink);
+   g.fillStyle=bg;g.fillRect(0,0,360,640);
+   for(let k=0;k<52;k++)box(k*97%360,(730+k*53-time*6)%640,2,2,1,"#ffffff63",0);
+   // Night skyline and perspective floor
+   for(let k=0;k<12;k++){
+     const y=252+37*Math.sin(k*4+i);
+     box(32*k-7,y,31,160,2,"#151e43aa",0);
+     for(let j=0;j<5;j++)box(32*k,y+12+j*18,9,4,1,j%3?"#fff4b054":"#aed7ff55",0);
+   }
+   box(-3,355,366,288,0,"#171d43bf",0);
+   g.strokeStyle="#aabaff40";g.lineWidth=1;
+   for(let j=-6;j<=6;j++){g.beginPath();g.moveTo(180+30*j,355);g.lineTo(180+95*j,640);g.stroke()}
+   for(let j=0;j<9;j++)box(0,355+j*j*5,360,1,0,"#abaeff30",0);
+   const split=title.split(/\s+/), mid=Math.ceil(split.length/2);
+   type(title.length<15?"AI EXPLAINED":split.slice(0,mid).join(" "),180,70,23,white,305,5);
+   type(title.length<15?title:split.slice(mid).join(" "),180,99,26,gold,308,5);
+   box(56,120,248,7,4,ink);box(56,120,Math.max(7,248*p),7,4,coral,0);
+   g.save();
+   const pop=1-Math.pow(1-Math.min(1,f*6),3);
+   g.translate(180,260);g.scale(.85+.15*pop+.045*f,.85+.15*pop+.045*f);g.translate(-180,-260);
+   const bob=Math.sin(time*3)*5;
+   if(last){
+     (title==="WHAT WOULD YOU DO?" && words.includes("cite")?["CITE","CHECK"]:["A","B"]).forEach((letter,j)=>{
+       const x=102+j*153,y=193+Math.sin(time*3+j*3)*9;
+       box(x-59,y,118,98,19,j?mint:coral,4);
+       type(letter,x,y+50,letter.length>1?26:58,ink,105);
+     });
+     type("OR",180,243,18,white,60,5);
+   }else if(mode===3){
+     for(let k=0;k<3;k++)for(let j=0;j<4;j++){
+       const x=82+98*k,y=181+j*43;
+       if(k<2)for(let m=0;m<4;m++){
+         g.beginPath();g.moveTo(x,y);g.lineTo(x+98,181+43*m);g.strokeStyle="#bcfaff88";g.lineWidth=1.5;g.stroke();
+       }
+       box(x-11,y-11,22,22,11,(Math.floor(time*4)+j+k)%4?white:gold);
+     }
+   }else{
+     g.save();g.translate(206,252+bob);g.rotate(.06*Math.sin(time*2));
+     box(-85,-94,170,189,11,ink);box(-91,-100,170,189,11,white,3);
+     box(-76,-82,56,10,3,mode===2?coral:"#6c64e7",0);
+     for(let j=0;j<6;j++){
+       const length=(j%3===1?96:134)*Math.min(1,.25+f*5/(j+1));
+       box(-75,-53+j*19,length,6,3,mode===1&&j<6*f?"#16a899":"#9ba5bb",0);
+     }
+     if(mode===2||mode===4){
+       g.translate(22+24*Math.sin(time*3),12+bob);
+       g.rotate(-.66);box(-7,28,14,64,7,ink);g.rotate(.66);
+       box(-39,-39,78,78,39,mode===2?coral:mint,5);type(mode===2?"?":"✓",0,2,48,ink);
+     }else type(mode===0?"?":"···",48,59,32,ink);
+     g.restore();
+   }
+   // Floating studio mascot with antenna, articulated arms and blinking visor
+   g.save();g.translate(last?180:77,343+bob);
+   g.fillStyle="#10152c73";g.beginPath();g.ellipse(0,58-bob,44,7,0,0,7);g.fill();
+   box(-4,-62,8,29,4,white);box(-9,-68,18,18,9,gold);
+   for(const side of [-1,1]){
+     g.save();g.translate(24*side,14);g.rotate(side*(1.1+.75*Math.sin(time*4+side)));
+     box(-7,0,14,38,7,mint,3);g.restore();
+   }
+   box(-25,-3,50,46,17,white,3);box(-12,17,24,10,5,coral);
+   box(-44,-46,88,58,19,mint,3);box(-36,-37,72,40,14,ink);
+   for(const x of [-15,15])box(x-4,-25,8,time%3<.13?3:16,4,gold,0);
+   g.restore();g.restore();
+   const n=Math.min(words.length-1,Math.floor(f*words.length)), start=n-n%3;
+   const phrase=words.slice(start,start+3);
+   g.font='900 27px "RV Head",sans-serif';
+   const widths=phrase.map(w=>g.measureText(w).width), total=widths.reduce((a,b)=>a+b)+9*(phrase.length-1);
+   g.save();g.translate(180,447);g.scale(Math.min(1,304/total),1);
+   let left=-total/2;
+   phrase.forEach((w,j)=>{type(w,left+widths[j]/2,0,27,start+j===n?gold:white,widths[j]+1,6);left+=widths[j]+9});
+   g.restore();
+   type(val("byline"),180,513,12,white,285,3);
+   type(String(i+1).padStart(2,"0")+"   /   "+scenes.length,180,549,11,mint);
+ }
+ function resetMovie(){
+   const a=$("#movie");if(a.href)URL.revokeObjectURL(a.href);
+   a.removeAttribute("href");a.hidden=true;
+ }
+ function stop(){
+   cancelAnimationFrame(raf);raf=null;
+   if(source){source.stop();source.disconnect();source=null}
+   play.textContent="Play";
+ }
+ function build(){
+   stop();resetMovie();
+   const lines=val("storyText").split(/\n/).map(s=>s.trim()).filter(Boolean);
+   let count=0;
+   scenes=lines.map((line,index)=>{
+     const [head,...body]=line.split("|"),words=(body.join(" ").trim()||head.trim()||"…").split(/\s+/);
+     const title=(body.length&&head.trim()?head.trim():words.slice(0,5).join(" ")).toUpperCase();
+     const start=count;count+=words.length;
+     return {index,title,words,start,end:count};
+   });
+   duration=voice?.duration||count/2.45;
+   for(const s of scenes){s.start*=duration/count;s.end*=duration/count}
+   play.disabled=seek.disabled=$("#renderStory").disabled=!count;
+   paint(0);
+ }
+ function switchMode(on){
+   if(recording||S.exporting)return;
+   if(on)video.pause();else stop();
+   $("#story").hidden=!on;$("#editor").hidden=on;
+   $("#storyMode").setAttribute("aria-pressed",on);
+   $("#editMode").setAttribute("aria-pressed",!on);
+   if(on)paint(+seek.value);
+ }
+ $("#storyMode").onclick=()=>switchMode(true);
+ $("#editMode").onclick=()=>switchMode(false);
+ $("#storyText").oninput=$("#byline").oninput=build;
+ seek.oninput=()=>{stop();paint(+seek.value)};
+ const file=$("#narration"), status=$("#storyStatus");
+ function lock(b){
+   for(const id of ["storyText","byline","narration","removeVoice","renderStory","watch","scrub","editMode"])$("#"+id).disabled=b;
+ }
+ file.onchange=async()=>{
+   if(!file.files[0])return;
+   stop();lock(true);voice=null;
+   try{
+     ac ||= new AudioContext();
+     voice=await ac.decodeAudioData(await file.files[0].arrayBuffer());
+     $("#voiceInfo").textContent="Timed to your audio by word count. Preview to check alignment.";
+   }catch{file.value="";$("#voiceInfo").textContent="Cannot read audio. Try MP3 or WAV. Export will be silent."}
+   finally{lock(false);$("#removeVoice").hidden=!voice;build()}
+ };
+ $("#removeVoice").onclick=()=>{file.value="";voice=null;$("#voiceInfo").textContent="Silent export with estimated captions.";$("#removeVoice").hidden=true;build()};
+ async function run(exporting){
+   if(raf&&!exporting){stop();return}
+   stop();recording=exporting;
+   const offset=exporting||+seek.value>=1?0:+seek.value*duration;
+   let stream,rec,output;
+   const finish=()=>{
+     stop();stream?.getTracks().forEach(t=>t.stop());
+     recording=false;lock(false);
+   };
+   try{
+     if(exporting){lock(true);resetMovie();status.textContent="Recording… Keep this tab visible."}
+     if(voice){await ac.resume();source=ac.createBufferSource();source.buffer=voice;source.connect(ac.destination)}
+     if(exporting){
+       stream=surface.captureStream(30);
+       if(voice){output=ac.createMediaStreamDestination();source.connect(output);stream.addTrack(output.stream.getAudioTracks()[0])}
+       const mimeType=["video/mp4","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+       if(!mimeType)throw Error("Video recording unavailable");
+       rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:7000000});
+       const chunks=[];
+       rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+       let failed=false;
+       rec.onerror=()=>{failed=true};
+       rec.onstop=()=>{
+         finish();
+         if(failed||!chunks.length){status.textContent="Recording failed. Try another browser.";return}
+         const a=$("#movie");a.download="AI-explainer."+(mimeType.includes("mp4")?"mp4":"webm");
+         a.href=URL.createObjectURL(new Blob(chunks,{type:mimeType}));a.hidden=false;
+         status.textContent="Ready to download.";
+       };
+       paint(0);rec.start();
+     }
+     const now=()=>voice?ac.currentTime:performance.now()/1000;
+     const zero=now()-offset;source?.start(0,offset);play.textContent="Pause";
+     function tick(){
+       const p=Math.min(1,(now()-zero)/duration);
+       paint(p);
+       if(p<1)raf=requestAnimationFrame(tick);
+       else if(rec)rec.stop();else finish();
+     }
+     tick();
+   }catch(e){finish();status.textContent="Could not start playback or recording. "+e.message}
+ }
+ play.onclick=()=>run(false);
+ $("#renderStory").onclick=()=>run(true);
+ build();
+ if(location.hash==="#explainer")switchMode(true);
+}
