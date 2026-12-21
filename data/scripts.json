@@ -1,74 +1,542 @@
 [
- {"id": "phone_bachpan", "topic": "parents", "head": "Phone rakho,\n*bachpan dekho.", "title": "Phone Rakho, Bachpan Dekho! 📱❤️",
-  "shots": ["window_rain", "sunrise", "kite", "diya", "lotus", "sunset_birds", "stars", "kite"],
-  "cues": ["bachche bade|*ho jaate hain|~bahut jaldi", "aur hum kehte rahe|*bas ek minute", "aaj woh phone|*side mein|~rakh do",
-           "unki baat|*poori suno|~bina jaldi ke", "unhe tumhara|*time chahiye|~gift nahi", "ek kahani|*saath padho",
-           "yeh pal|*wapas nahi|~aate dost", "phone rakho|*bachpan dekho"]},
- {"id": "gussa_10_second", "topic": "anger", "head": "Gussa aaye toh\n*10 second ruko.", "title": "Gussa Aaye Toh 10 Second Ruko! 🔥🙏",
-  "shots": ["storm", "waves", "diya", "lotus", "mountain", "stars", "sunrise", "lotus"],
-  "cues": ["gussa aata hai|*sab ko|~yeh normal hai", "par us waqt|*jo bolte hain|~woh reh jaata hai", "reply likh liya?|*abhi mat bhejo",
-           "ek lambi|*saans lo|~das tak gino", "phir socho|*chot kahan|~lagi thi", "'tum hamesha' ki jagah|*'mujhe bura laga'",
-           "rishte|*jeet se bade|~hote hain", "das second ruko|*sab badal|~jaata hai"]},
- {"id": "har_subah_naya_mauka", "topic": "life", "head": "Har subah ek\n*naya mauka hai.", "title": "Har Subah Ek Naya Mauka Hai! 🌅✨",
-  "shots": ["stars", "sunrise", "mountain", "sprout", "waves", "sunrise", "sprout", "sunset_birds"],
-  "cues": ["kal jo hua|*woh kal tha|~chhod do", "aaj ek|*naya page|~hai dost", "bada kaam nahi|*chhota kadam",
-           "das minute padhai|*das minute walk", "ek baar|*shukriya|~bolna seekho", "girte ho|*toh uthna|~bhi tumhe hai",
-           "dheere dheere|*aadat|~ban jaati hai", "har subah|*naya mauka|~hai dost"]},
- {"id": "maa_ka_phone", "topic": "parents", "head": "Maa ka phone\n*kabhi mat kaatna.", "title": "Maa Ka Phone Kabhi Mat Kaatna! ❤️🙏",
-  "shots": ["diya", "window_rain", "sunset_birds", "lotus", "stars", "sunrise", "diya", "kite"],
-  "cues": ["meeting mein ho?|*bas itna bolo|~baad mein karta hoon", "unhe kuch|*chahiye nahi|~bas awaaz sunni hai",
-           "'khana khaya?'|*yahi unka|~pyaar hai", "hum busy hote hain|*woh intezaar|~karti hain",
-           "aaj shaam|*khud call karo", "do minute ki baat|*unka poora din|~ban jaati hai", "kal ka|*bharosa nahi|~aaj baat karo",
-           "maa ka phone|*kabhi mat|~kaatna"]},
- {"id": "tulna_mat_karo", "topic": "mind", "head": "Apni tulna\n*kisi se mat karo.", "title": "Apni Tulna Kisi Se Mat Karo! 💯✨",
-  "shots": ["mountain", "sprout", "stars", "waves", "sunrise", "kite", "sprout", "mountain"],
-  "cues": ["unki reel|*unka best|~moment hai", "tumhari zindagi|*poori kahani|~hai", "har phool|*apne mausam|~mein khilta hai",
-           "kal ke tum se|*aaj ke tum|~behtar ho?", "bas yahi|*ek race|~hai dost", "dusron ko dekh kar|*thakna nahi",
-           "apni raah|*apni raftaar", "tulna nahi|*koshish karo"]},
- {"id": "neend_aur_mobile", "topic": "youth", "head": "Raat ko mobile,\n*subah thakan.", "title": "Raat Ko Mobile, Subah Thakan! 📱😴",
-  "shots": ["stars", "window_rain", "diya", "stars", "sunrise", "sprout", "sunrise", "kite"],
-  "cues": ["bas ek aur|*video|~kehte kehte", "raat ke|*do baj gaye", "subah uthe|*sir bhaari|~mann udaas",
-           "sone se|*aadha ghanta pehle|~phone door rakho", "ek kitaab|*ya do pal|~shaanti ke", "neend|*sabse sasti|~dawa hai",
-           "achhi subah|*raat se|~shuru hoti hai", "aaj raat|*jaldi so jao"]},
- {"id": "shukriya_bolo", "topic": "life", "head": "Roz ek baar\n*shukriya bolo.", "title": "Roz Ek Baar Shukriya Bolo! 🙏✨",
-  "shots": ["sunrise", "lotus", "sunset_birds", "diya", "waves", "sprout", "sunrise", "lotus"],
-  "cues": ["chai wale bhaiya ko|*shukriya", "ghar ki safai wali didi ko|*shukriya", "jo roz|*khana banata hai|~usko bhi",
-           "chhota sa shabd|*bada asar", "dil halka|*rishte mazboot", "jo hai|*uski kadar|~karo",
-           "shikayat kam|*shukriya zyada", "aaj se|*shuru karo"]},
- {"id": "galti_maan_lo", "topic": "karma", "head": "Galti maan lo,\n*chhote nahi hoge.", "title": "Galti Maan Lo, Chhote Nahi Hoge! 💯",
-  "shots": ["storm", "window_rain", "lotus", "mountain", "sunrise", "waves", "sprout", "sunrise"],
-  "cues": ["galti|*sab se hoti hai", "chhupane mein|*zyada mehnat|~lagti hai", "'sorry, meri galti thi'|*bas itna",
-           "ego|*thoda dukhega", "par rishta|*bach jaayega", "galti se|*seekho|~usme mat ruko", "maafi maangna|*himmat ka|~kaam hai",
-           "galti maan lo|*bade ban jaoge"]},
- {"id": "chhota_kadam", "topic": "youth", "head": "Shuru karo,\n*perfect baad mein.", "title": "Shuru Karo, Perfect Baad Mein! 🔥💯",
-  "shots": ["sprout", "mountain", "kite", "sunrise", "sprout", "waves", "mountain", "sunrise"],
-  "cues": ["sahi waqt ka|*intezaar|~mat karo", "pehla page|*kharab hi|~banega", "pehli video|*ajeeb hi|~lagegi",
-           "koi baat nahi|*shuru toh karo", "roz|*1% behtar", "ek saal mein|*37 guna|~aage", "darr ke|*saath bhi|~chalna padta hai",
-           "aaj|*pehla kadam"]},
- {"id": "maun_ki_taakat", "topic": "mind", "head": "Har baat ka jawaab\n*zaroori nahi.", "title": "Har Baat Ka Jawaab Zaroori Nahi! 🤫✨",
-  "shots": ["lotus", "waves", "stars", "mountain", "diya", "lotus", "sunset_birds", "stars"],
-  "cues": ["kuch log|*bahas ke liye|~hi bolte hain", "har comment|*jawaab nahi|~maangta", "chup rehna|*haar nahi",
-           "kabhi kabhi|*sabse samajhdaar|~jawaab hai", "apni shaanti|*bachao", "energy wahan lagao|*jahan|~zaroorat hai",
-           "muskurao|*aage badho", "maun|*bhi ek jawaab|~hai"]},
- {"id": "papa_ki_chuppi", "topic": "parents", "head": "Papa kam bolte hain,\n*zyada karte hain.", "title": "Papa Kam Bolte Hain, Zyada Karte Hain! ❤️🫂",
-  "shots": ["sunset_birds", "mountain", "diya", "window_rain", "sunrise", "kite", "stars", "sunrise"],
-  "cues": ["unhone kabhi|*'thak gaya'|~nahi kaha", "apne joote purane|*tumhare naye", "fees ki date|*unhe yaad|~rehti hai",
-           "pyaar|*jataate nahi|~nibhaate hain", "aaj unke paas|*baith jao", "poochho|*'aap kaise ho?'", "woh muskurayenge|*bas",
-           "papa ko|*gale lagao"]},
- {"id": "dosti_ki_kadar", "topic": "love", "head": "Sachcha dost\n*kam milta hai.", "title": "Sachcha Dost Kam Milta Hai! ❤️🥹",
-  "shots": ["kite", "sunset_birds", "waves", "diya", "stars", "sunrise", "kite", "lotus"],
-  "cues": ["party mein|*sau log", "mushkil mein|*do teen", "jo bina pooche|*aa jaaye|~wahi dost", "jo sach bole|*chahe kadwa ho",
-           "aise dost ko|*time do", "ek call|*aaj hi", "dosti bhi|*paani maangti hai|~paudhe ki tarah", "sachche dost ki|*kadar karo"]},
- {"id": "paisa_aur_sukoon", "topic": "karma", "head": "Paisa zaroori hai,\n*sukoon zyada.", "title": "Paisa Zaroori Hai, Sukoon Zyada! 💯✨",
-  "shots": ["mountain", "waves", "lotus", "sunrise", "stars", "diya", "sprout", "sunset_birds"],
-  "cues": ["mehnat karo|*kamao", "par neend|*bechkar nahi", "sehat|*daav par|~mat lagao", "ghar walon ka|*time|~mat bechna",
-           "zaroorat|*aur dikhawa|~alag hain", "kam mein bhi|*khush|~reh sakte ho", "sukoon|*kharida nahi|~jaata", "dono ka|*balance|~rakho"]},
- {"id": "seva_ghar_se", "topic": "bhakti", "head": "Seva ki shuruaat\n*ghar se.", "title": "Seva Ki Shuruaat Ghar Se! 🙏❤️",
-  "shots": ["diya", "lotus", "sunrise", "sprout", "sunset_birds", "diya", "waves", "sunrise"],
-  "cues": ["roz aakhri plate|*kaun uthata hai?", "aaj|*woh kaam|~tum kar lo", "bina bole|*paani bhar do", "dadi ke paas|*das minute",
-           "chhoti seva|*bada sukoon", "dikhaane ke liye nahi|*dil se", "ghar khush|*mann shaant", "seva|*ghar se|~shuru karo"]},
- {"id": "mann_ki_safai", "topic": "mind", "head": "Mann ki bhi\n*safai zaroori hai.", "title": "Mann Ki Bhi Safai Zaroori Hai! 🧠✨",
-  "shots": ["window_rain", "storm", "waves", "lotus", "mountain", "sunrise", "sprout", "lotus"],
-  "cues": ["ghar roz|*saaf karte ho", "mann mein|*kitna kachra|~jama hai?", "purani baatein|*purani shikayatein", "likh do|*phir|~phaad do",
-           "das minute|*shaant baitho", "saans pe|*dhyaan do", "mann halka|*din achha", "aaj|*mann saaf|~karo"]}
+ {
+  "id": "phone_bachpan",
+  "topic": "parents",
+  "head": "Phone rakho,\n*bachpan dekho.",
+  "title": "Phone Rakho, Bachpan Dekho! 📱❤️",
+  "shots": [
+   "window_rain",
+   "sunrise",
+   "kite",
+   "diya",
+   "lotus",
+   "sunset_birds",
+   "stars",
+   "kite"
+  ],
+  "cues": [
+   "bachche bade|*ho jaate hain|~bahut jaldi",
+   "aur hum kehte rahe|*bas ek minute",
+   "aaj woh phone|*side mein|~rakh do",
+   "unki baat|*poori suno|~bina jaldi ke",
+   "unhe tumhara|*time chahiye|~gift nahi",
+   "ek kahani|*saath padho",
+   "yeh pal|*wapas nahi|~aate dost",
+   "phone rakho|*bachpan dekho"
+  ],
+  "visuals": [
+   "child playing outdoors",
+   "father using smartphone",
+   "putting phone down on table",
+   "parent listening to child",
+   "family hugging",
+   "reading book with child",
+   "children running sunset",
+   "kid flying kite"
+  ]
+ },
+ {
+  "id": "gussa_10_second",
+  "topic": "anger",
+  "head": "Gussa aaye toh\n*10 second ruko.",
+  "title": "Gussa Aaye Toh 10 Second Ruko! 🔥🙏",
+  "shots": [
+   "storm",
+   "waves",
+   "diya",
+   "lotus",
+   "mountain",
+   "stars",
+   "sunrise",
+   "lotus"
+  ],
+  "cues": [
+   "gussa aata hai|*sab ko|~yeh normal hai",
+   "par us waqt|*jo bolte hain|~woh reh jaata hai",
+   "reply likh liya?|*abhi mat bhejo",
+   "ek lambi|*saans lo|~das tak gino",
+   "phir socho|*chot kahan|~lagi thi",
+   "'tum hamesha' ki jagah|*'mujhe bura laga'",
+   "rishte|*jeet se bade|~hote hain",
+   "das second ruko|*sab badal|~jaata hai"
+  ],
+  "visuals": [
+   "angry man",
+   "argument couple",
+   "typing message phone",
+   "deep breath meditation",
+   "calm lake",
+   "couple talking",
+   "friends reconcile hug",
+   "calm sunrise"
+  ]
+ },
+ {
+  "id": "har_subah_naya_mauka",
+  "topic": "life",
+  "head": "Har subah ek\n*naya mauka hai.",
+  "title": "Har Subah Ek Naya Mauka Hai! 🌅✨",
+  "shots": [
+   "stars",
+   "sunrise",
+   "mountain",
+   "sprout",
+   "waves",
+   "sunrise",
+   "sprout",
+   "sunset_birds"
+  ],
+  "cues": [
+   "kal jo hua|*woh kal tha|~chhod do",
+   "aaj ek|*naya page|~hai dost",
+   "bada kaam nahi|*chhota kadam",
+   "das minute padhai|*das minute walk",
+   "ek baar|*shukriya|~bolna seekho",
+   "girte ho|*toh uthna|~bhi tumhe hai",
+   "dheere dheere|*aadat|~ban jaati hai",
+   "har subah|*naya mauka|~hai dost"
+  ],
+  "visuals": [
+   "sunrise timelapse",
+   "opening notebook",
+   "small steps walking",
+   "person reading morning",
+   "jogging park morning",
+   "saying thank you",
+   "person standing up after fall",
+   "sunrise over mountains"
+  ]
+ },
+ {
+  "id": "maa_ka_phone",
+  "topic": "parents",
+  "head": "Maa ka phone\n*kabhi mat kaatna.",
+  "title": "Maa Ka Phone Kabhi Mat Kaatna! ❤️🙏",
+  "shots": [
+   "diya",
+   "window_rain",
+   "sunset_birds",
+   "lotus",
+   "stars",
+   "sunrise",
+   "diya",
+   "kite"
+  ],
+  "cues": [
+   "meeting mein ho?|*bas itna bolo|~baad mein karta hoon",
+   "unhe kuch|*chahiye nahi|~bas awaaz sunni hai",
+   "'khana khaya?'|*yahi unka|~pyaar hai",
+   "hum busy hote hain|*woh intezaar|~karti hain",
+   "aaj shaam|*khud call karo",
+   "do minute ki baat|*unka poora din|~ban jaati hai",
+   "kal ka|*bharosa nahi|~aaj baat karo",
+   "maa ka phone|*kabhi mat|~kaatna"
+  ],
+  "visuals": [
+   "mother on phone",
+   "busy office meeting",
+   "mother cooking kitchen",
+   "elderly woman waiting window",
+   "son calling mother",
+   "mother smiling phone",
+   "old woman hands",
+   "mother and son hug"
+  ]
+ },
+ {
+  "id": "tulna_mat_karo",
+  "topic": "mind",
+  "head": "Apni tulna\n*kisi se mat karo.",
+  "title": "Apni Tulna Kisi Se Mat Karo! 💯✨",
+  "shots": [
+   "mountain",
+   "sprout",
+   "stars",
+   "waves",
+   "sunrise",
+   "kite",
+   "sprout",
+   "mountain"
+  ],
+  "cues": [
+   "unki reel|*unka best|~moment hai",
+   "tumhari zindagi|*poori kahani|~hai",
+   "har phool|*apne mausam|~mein khilta hai",
+   "kal ke tum se|*aaj ke tum|~behtar ho?",
+   "bas yahi|*ek race|~hai dost",
+   "dusron ko dekh kar|*thakna nahi",
+   "apni raah|*apni raftaar",
+   "tulna nahi|*koshish karo"
+  ],
+  "visuals": [
+   "scrolling social media",
+   "person writing journal",
+   "flower blooming timelapse",
+   "climbing stairs",
+   "runner on track alone",
+   "tired person looking at phone",
+   "walking on path",
+   "plant growing timelapse"
+  ]
+ },
+ {
+  "id": "neend_aur_mobile",
+  "topic": "youth",
+  "head": "Raat ko mobile,\n*subah thakan.",
+  "title": "Raat Ko Mobile, Subah Thakan! 📱😴",
+  "shots": [
+   "stars",
+   "window_rain",
+   "diya",
+   "stars",
+   "sunrise",
+   "sprout",
+   "sunrise",
+   "kite"
+  ],
+  "cues": [
+   "bas ek aur|*video|~kehte kehte",
+   "raat ke|*do baj gaye",
+   "subah uthe|*sir bhaari|~mann udaas",
+   "sone se|*aadha ghanta pehle|~phone door rakho",
+   "ek kitaab|*ya do pal|~shaanti ke",
+   "neend|*sabse sasti|~dawa hai",
+   "achhi subah|*raat se|~shuru hoti hai",
+   "aaj raat|*jaldi so jao"
+  ],
+  "visuals": [
+   "phone in bed at night",
+   "clock at night",
+   "tired man morning",
+   "phone on table night",
+   "reading book before sleep",
+   "person sleeping peacefully",
+   "morning stretch window",
+   "bedroom lights off"
+  ]
+ },
+ {
+  "id": "shukriya_bolo",
+  "topic": "life",
+  "head": "Roz ek baar\n*shukriya bolo.",
+  "title": "Roz Ek Baar Shukriya Bolo! 🙏✨",
+  "shots": [
+   "sunrise",
+   "lotus",
+   "sunset_birds",
+   "diya",
+   "waves",
+   "sprout",
+   "sunrise",
+   "lotus"
+  ],
+  "cues": [
+   "chai wale bhaiya ko|*shukriya",
+   "ghar ki safai wali didi ko|*shukriya",
+   "jo roz|*khana banata hai|~usko bhi",
+   "chhota sa shabd|*bada asar",
+   "dil halka|*rishte mazboot",
+   "jo hai|*uski kadar|~karo",
+   "shikayat kam|*shukriya zyada",
+   "aaj se|*shuru karo"
+  ],
+  "visuals": [
+   "tea stall india",
+   "woman cleaning house",
+   "mother serving food",
+   "people smiling thank",
+   "friends laughing",
+   "grateful prayer hands",
+   "family dinner table",
+   "sunrise hope"
+  ]
+ },
+ {
+  "id": "galti_maan_lo",
+  "topic": "karma",
+  "head": "Galti maan lo,\n*chhote nahi hoge.",
+  "title": "Galti Maan Lo, Chhote Nahi Hoge! 💯",
+  "shots": [
+   "storm",
+   "window_rain",
+   "lotus",
+   "mountain",
+   "sunrise",
+   "waves",
+   "sprout",
+   "sunrise"
+  ],
+  "cues": [
+   "galti|*sab se hoti hai",
+   "chhupane mein|*zyada mehnat|~lagti hai",
+   "'sorry, meri galti thi'|*bas itna",
+   "ego|*thoda dukhega",
+   "par rishta|*bach jaayega",
+   "galti se|*seekho|~usme mat ruko",
+   "maafi maangna|*himmat ka|~kaam hai",
+   "galti maan lo|*bade ban jaoge"
+  ],
+  "visuals": [
+   "broken glass",
+   "person hiding face",
+   "man apologizing",
+   "sad man thinking",
+   "handshake",
+   "learning writing notes",
+   "two friends talking",
+   "people walking together"
+  ]
+ },
+ {
+  "id": "chhota_kadam",
+  "topic": "youth",
+  "head": "Shuru karo,\n*perfect baad mein.",
+  "title": "Shuru Karo, Perfect Baad Mein! 🔥💯",
+  "shots": [
+   "sprout",
+   "mountain",
+   "kite",
+   "sunrise",
+   "sprout",
+   "waves",
+   "mountain",
+   "sunrise"
+  ],
+  "cues": [
+   "sahi waqt ka|*intezaar|~mat karo",
+   "pehla page|*kharab hi|~banega",
+   "pehli video|*ajeeb hi|~lagegi",
+   "koi baat nahi|*shuru toh karo",
+   "roz|*1% behtar",
+   "ek saal mein|*37 guna|~aage",
+   "darr ke|*saath bhi|~chalna padta hai",
+   "aaj|*pehla kadam"
+  ],
+  "visuals": [
+   "waiting clock",
+   "writing first page",
+   "filming smartphone",
+   "starting run",
+   "steps climbing",
+   "progress chart",
+   "person nervous stage",
+   "first step walking"
+  ]
+ },
+ {
+  "id": "maun_ki_taakat",
+  "topic": "mind",
+  "head": "Har baat ka jawaab\n*zaroori nahi.",
+  "title": "Har Baat Ka Jawaab Zaroori Nahi! 🤫✨",
+  "shots": [
+   "lotus",
+   "waves",
+   "stars",
+   "mountain",
+   "diya",
+   "lotus",
+   "sunset_birds",
+   "stars"
+  ],
+  "cues": [
+   "kuch log|*bahas ke liye|~hi bolte hain",
+   "har comment|*jawaab nahi|~maangta",
+   "chup rehna|*haar nahi",
+   "kabhi kabhi|*sabse samajhdaar|~jawaab hai",
+   "apni shaanti|*bachao",
+   "energy wahan lagao|*jahan|~zaroorat hai",
+   "muskurao|*aage badho",
+   "maun|*bhi ek jawaab|~hai"
+  ],
+  "visuals": [
+   "people arguing",
+   "phone comments scrolling",
+   "calm man silent",
+   "wise old man",
+   "meditation peace",
+   "working focused",
+   "smiling walking away",
+   "quiet lake mountains"
+  ]
+ },
+ {
+  "id": "papa_ki_chuppi",
+  "topic": "parents",
+  "head": "Papa kam bolte hain,\n*zyada karte hain.",
+  "title": "Papa Kam Bolte Hain, Zyada Karte Hain! ❤️🫂",
+  "shots": [
+   "sunset_birds",
+   "mountain",
+   "diya",
+   "window_rain",
+   "sunrise",
+   "kite",
+   "stars",
+   "sunrise"
+  ],
+  "cues": [
+   "unhone kabhi|*'thak gaya'|~nahi kaha",
+   "apne joote purane|*tumhare naye",
+   "fees ki date|*unhe yaad|~rehti hai",
+   "pyaar|*jataate nahi|~nibhaate hain",
+   "aaj unke paas|*baith jao",
+   "poochho|*'aap kaise ho?'",
+   "woh muskurayenge|*bas",
+   "papa ko|*gale lagao"
+  ],
+  "visuals": [
+   "father working hard",
+   "old shoes",
+   "father paying bills",
+   "father and child walking",
+   "son sitting with father",
+   "father smiling",
+   "elderly man laughing",
+   "father son hug"
+  ]
+ },
+ {
+  "id": "dosti_ki_kadar",
+  "topic": "love",
+  "head": "Sachcha dost\n*kam milta hai.",
+  "title": "Sachcha Dost Kam Milta Hai! ❤️🥹",
+  "shots": [
+   "kite",
+   "sunset_birds",
+   "waves",
+   "diya",
+   "stars",
+   "sunrise",
+   "kite",
+   "lotus"
+  ],
+  "cues": [
+   "party mein|*sau log",
+   "mushkil mein|*do teen",
+   "jo bina pooche|*aa jaaye|~wahi dost",
+   "jo sach bole|*chahe kadwa ho",
+   "aise dost ko|*time do",
+   "ek call|*aaj hi",
+   "dosti bhi|*paani maangti hai|~paudhe ki tarah",
+   "sachche dost ki|*kadar karo"
+  ],
+  "visuals": [
+   "party crowd",
+   "friends helping",
+   "friend comforting friend",
+   "honest conversation friends",
+   "friends coffee",
+   "phone call friend",
+   "watering plant",
+   "friends laughing together"
+  ]
+ },
+ {
+  "id": "paisa_aur_sukoon",
+  "topic": "karma",
+  "head": "Paisa zaroori hai,\n*sukoon zyada.",
+  "title": "Paisa Zaroori Hai, Sukoon Zyada! 💯✨",
+  "shots": [
+   "mountain",
+   "waves",
+   "lotus",
+   "sunrise",
+   "stars",
+   "diya",
+   "sprout",
+   "sunset_birds"
+  ],
+  "cues": [
+   "mehnat karo|*kamao",
+   "par neend|*bechkar nahi",
+   "sehat|*daav par|~mat lagao",
+   "ghar walon ka|*time|~mat bechna",
+   "zaroorat|*aur dikhawa|~alag hain",
+   "kam mein bhi|*khush|~reh sakte ho",
+   "sukoon|*kharida nahi|~jaata",
+   "dono ka|*balance|~rakho"
+  ],
+  "visuals": [
+   "working late office",
+   "sleepless night",
+   "healthy walk nature",
+   "family dinner",
+   "shopping mall",
+   "simple home happy",
+   "peaceful nature",
+   "balance stones"
+  ]
+ },
+ {
+  "id": "seva_ghar_se",
+  "topic": "bhakti",
+  "head": "Seva ki shuruaat\n*ghar se.",
+  "title": "Seva Ki Shuruaat Ghar Se! 🙏❤️",
+  "shots": [
+   "diya",
+   "lotus",
+   "sunrise",
+   "sprout",
+   "sunset_birds",
+   "diya",
+   "waves",
+   "sunrise"
+  ],
+  "cues": [
+   "roz aakhri plate|*kaun uthata hai?",
+   "aaj|*woh kaam|~tum kar lo",
+   "bina bole|*paani bhar do",
+   "dadi ke paas|*das minute",
+   "chhoti seva|*bada sukoon",
+   "dikhaane ke liye nahi|*dil se",
+   "ghar khush|*mann shaant",
+   "seva|*ghar se|~shuru karo"
+  ],
+  "visuals": [
+   "washing dishes",
+   "helping at home",
+   "filling water",
+   "grandmother talking",
+   "helping elderly",
+   "volunteer kindness",
+   "happy family home",
+   "diya lamp"
+  ]
+ },
+ {
+  "id": "mann_ki_safai",
+  "topic": "mind",
+  "head": "Mann ki bhi\n*safai zaroori hai.",
+  "title": "Mann Ki Bhi Safai Zaroori Hai! 🧠✨",
+  "shots": [
+   "window_rain",
+   "storm",
+   "waves",
+   "lotus",
+   "mountain",
+   "sunrise",
+   "sprout",
+   "lotus"
+  ],
+  "cues": [
+   "ghar roz|*saaf karte ho",
+   "mann mein|*kitna kachra|~jama hai?",
+   "purani baatein|*purani shikayatein",
+   "likh do|*phir|~phaad do",
+   "das minute|*shaant baitho",
+   "saans pe|*dhyaan do",
+   "mann halka|*din achha",
+   "aaj|*mann saaf|~karo"
+  ],
+  "visuals": [
+   "cleaning room",
+   "messy thoughts",
+   "old letters",
+   "writing tearing paper",
+   "meditation sitting",
+   "breathing calm",
+   "sunrise peaceful",
+   "clean bright room"
+  ]
+ }
 ]

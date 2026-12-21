@@ -28,9 +28,18 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2
           pip install -q pillow numpy cairocffi google-api-python-client google-auth
-      - name: Render and publish
+      - uses: actions/cache@v4
+        with:
+          path: tools/cache
+          key: stock-${{ github.run_id }}
+          restore-keys: stock-
+      - name: Learn, render, check and publish
         env:
           SCRIPT_ID: ${{ github.event.inputs.script_id }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -40,7 +49,7 @@ jobs:
         run: |
           git config user.name "radhe-vani-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add originals data/originals.json
+          git add originals data/originals.json data/learning.json
           git diff --cached --quiet && exit 0
           git commit -m "Daily Short"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

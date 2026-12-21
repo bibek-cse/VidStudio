@@ -28,21 +28,37 @@ data/videos.json  data/hooks.json
 scripts/fetch_feeds.py  .github/workflows/update.yml
 ```
 
-## Daily original Shorts (automated)
+## Daily original Shorts (automated, self-improving)
 `.github/workflows/daily-short.yml` runs every morning (06:41 IST):
-1. `tools/daily.py` takes the next unused script from `data/scripts.json` (headline, title, topic, 8 caption lines, shots).
-2. `tools/make_short.py` renders a 26-second 720×1280 Short in the modern Jaspal-style template:
-   blurred colour backdrop, rounded glowing footage card, yellow highlighter headline, word-by-word Hinglish captions on the
-   lower-middle of the footage, cut every 2.4 s, progress bar, topic chip, "Follow @12bibekdas" end card, own instrumental.
-3. The video is saved in `originals/`, listed in `data/originals.json`, and shown in the app's **Originals** tab and For You feed (newest 30 kept).
-4. **Optional YouTube upload:** add repo secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (OAuth for @12bibekdas,
-   scope `youtube.upload`). Uploads are **private** until you set the repo variable `YT_PRIVACY` to `public`.
 
-Add more scripts to `data/scripts.json` to keep it going. In captions `|*text` starts a yellow line and `|~text` an italic line;
-in headlines `*word` starts the highlighter. Run locally: `pip install pillow numpy cairocffi` (plus ffmpeg), then
-`python tools/make_short.py --script phone_bachpan --still 1,8` for previews or `--all` to render everything.
+1. **Learn** (`tools/learn.py`) — for Shorts uploaded 3+ days ago, read YouTube Analytics (average % watched, likes/views),
+   turn it into a reward and update a Thompson-sampling bandit in `data/learning.json` (a simple, data-efficient RL loop).
+2. **Choose a style** (`tools/policy.py`) — pace, word-by-word vs line captions, stock vs drawn footage, music level,
+   voice on/off, highlighter style. Styles that people watch longer get picked more often; 10% of days explore.
+3. **Render** (`tools/pipeline.py`) — for each caption line, search **Pexels/Pixabay** with the line's English keywords
+   (`visuals` in `data/scripts.json`), reject dark/flat/static/shaky clips, and play the best one in the card.
+   **ElevenLabs** voices our own lines with a stock voice; each line lasts as long as its voice; music ducks underneath;
+   loudness is normalised to -14 LUFS. No keys = drawn scenes and music only.
+4. **QA** — checks length, black or frozen sections, loudness and caption width. On failure it re-renders with safe settings.
+5. **Publish** — `originals/` + `data/originals.json` (with style, QA numbers and footage credits), shown in the app.
+   With YouTube secrets it also uploads (private by default) with footage/voice credits in the description.
 
-`--clip clip.mp4 --head "..." --srt captions.srt` puts the same design on real footage. Use it only with footage you have the right to use.
+### Keys (Settings → Secrets and variables → Actions)
+| Secret / variable | What it enables | Where to get it |
+|---|---|---|
+| `PEXELS_API_KEY` | real stock video per line | pexels.com/api (free) |
+| `PIXABAY_API_KEY` | second stock source | pixabay.com/api/docs (free) |
+| `ELEVENLABS_API_KEY`, var `ELEVEN_VOICE_ID` | voice-over | elevenlabs.io (free tier is non-commercial and needs credit) |
+| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | upload + learning from analytics | Google Cloud OAuth, scopes `youtube.upload` + `yt-analytics.readonly` |
+| var `YT_PRIVACY` | `public` to publish without review | — |
+| `YT_API_KEY` | YouTube search discovery in the feed | Google Cloud, YouTube Data API v3 |
+
+Only voice our own writing with stock voices — never clone a real person's voice.
+
+### Local use
+`pip install pillow numpy cairocffi` plus ffmpeg. `python tools/make_short.py --script phone_bachpan --still 1,8` for previews,
+`python tools/daily.py` for the full pipeline. In captions `|*text` starts a yellow line and `|~text` an italic line.
+`tools/make_short.py --clip clip.mp4 --head "..." --srt captions.srt` applies the design to footage you have the right to use.
 
 ## YouTube search discovery (optional)
 Add a repo secret `YT_API_KEY` (YouTube Data API v3). Every 6 hours the feed job searches the queries in `data/search.json`

@@ -191,9 +191,17 @@ def card_shadow():
     return s, b
 SHADOW, BORDER = card_shadow()
 
+def card_shade():
+    """Dark gradient on the lower half of the card so captions read on bright footage."""
+    g = np.zeros((CH, CW, 4), np.uint8); g[CH // 2:, :, 3] = np.linspace(0, 150, CH - CH // 2)[:, None].astype(np.uint8)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.fromarray(g, "RGBA")
+    layer.paste(sh, (CX, CY), Image.composite(sh, Image.new("RGBA", sh.size), CARD_MASK))
+    return layer
+SHADE = card_shade()
+
 def text_w(f, s): return ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(s, font=f)
 
-def headline_layer(head, k):
+def headline_layer(head, k, style="box"):
     """Headline lines centred above the card; key phrase gets a yellow highlighter that wipes in (k: 0..1)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img); f = HEAD(50)
     lines = head.split("\n"); lh = 66; y0 = CY - 44 - lh * len(lines)
@@ -210,9 +218,9 @@ def headline_layer(head, k):
             pre = " ".join(w for w, _ in segs[:run[0]]); pre = pre + " " if pre else ""
             hx0 = x + text_w(f, pre) - 12; hx1 = x + text_w(f, " ".join(w for w, _ in segs[:run[-1] + 1])) + 12
             hx1 = hx0 + (hx1 - hx0) * k
-            if k > 0: d.rounded_rectangle((hx0, y - 4, hx1, y + 60), 12, fill=YELLOW)
+            if k > 0 and style == "box": d.rounded_rectangle((hx0, y - 4, hx1, y + 60), 12, fill=YELLOW)
         for w_, h_ in segs:
-            col = (0, 0, 0) if (h_ and k >= 1) else (255, 255, 255)
+            col = ((0, 0, 0) if style == "box" else YELLOW) if (h_ and k >= 1) else (255, 255, 255)
             d.text((x, y), w_, font=f, fill=col, stroke_width=0 if col == (0, 0, 0) else 2, stroke_fill=(0, 0, 0))
             x += text_w(f, w_ + " ")
     return img
@@ -241,9 +249,9 @@ def caption_lines(txt):
         out.append((st, part.lstrip("*~").split()))
     return out
 
-def draw_caption(fr, txt, ct, dur, y_center):
+def draw_caption(fr, txt, ct, dur, y_center, mode="word"):
     lines = caption_lines(txt); words = sum(len(w) for _, w in lines)
-    reveal = min(1.6, dur * .55); per = reveal / max(1, words)
+    reveal = min(1.6, dur * .55) if mode == "word" else 0.25; per = reveal / max(1, words)
     fade = min(1, (dur - ct) / .18)
     rows, idx = [], 0
     for st, ws in lines:
@@ -256,7 +264,7 @@ def draw_caption(fr, txt, ct, dur, y_center):
         for j, w_ in enumerate(ws):
             k = (ct - (i0 + j) * per) / .16
             if k > 0:
-                active = (i0 + j) == min(words - 1, int(ct / per)) and ct < reveal + .3
+                active = mode == "word" and (i0 + j) == min(words - 1, int(ct / per)) and ct < reveal + .3
                 col = YELLOW if (st == "y" or active) else (255, 255, 255)
                 a = int(255 * min(1, k) * fade)
                 dy = int(10 * (1 - min(1, k)))
@@ -274,10 +282,10 @@ def compose(panel_rgb, t, dur, head_cache, chip, footer, caption):
     bg = Image.blend(bg, Image.new("RGB", (W, H)), .5).convert("RGBA")
     bg.alpha_composite(SHADOW)
     card = Image.fromarray(panel_rgb).resize((CW, CH), Image.BILINEAR)
-    bg.paste(card, (CX, CY), CARD_MASK); bg.alpha_composite(BORDER)
+    bg.paste(card, (CX, CY), CARD_MASK); bg.alpha_composite(SHADE); bg.alpha_composite(BORDER)
     k = min(1, t / .6); bg.alpha_composite(head_cache[min(10, int(k * 10))])
     bg.alpha_composite(chip); bg.alpha_composite(footer)
-    if caption: draw_caption(bg, *caption, y_center=CY + CH * .76)
+    if caption: draw_caption(bg, *caption[:3], y_center=CY + CH * .76, mode=caption[3] if len(caption) > 3 else "word")
     d = ImageDraw.Draw(bg)
     d.rectangle((0, 0, W, 5), fill=(255, 255, 255, 40)); d.rectangle((0, 0, int(W * t / dur), 5), fill=YELLOW)
     te = t - (dur - END)
