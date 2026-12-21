@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radhe Vani — Premanand Ji Maharaj ke Vachan</title>
+<meta name="description" content="Short, simple satsang clips of Pujya Shri Hit Premanand Govind Sharan Ji Maharaj — updated automatically. A fan seva page by @12bibekdas; all credit to Bhajan Marg.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Mukta:wght@500;700;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="banner">
+  <div class="strip strip-a"></div>
+  <div class="strip strip-b"></div>
+  <h1 class="banner-text"><span>सुनो</span><span>समझो</span><span>अपनाओ</span></h1>
+</header>
+
+<section class="profile">
+  <img class="avatar" src="logo.svg" alt="Radhe Vani logo">
+  <div class="who">
+    <h2>Radhe Vani</h2>
+    <p class="meta">@12bibekdas · <span id="count">—</span> videos</p>
+    <p class="bio">Premanand Ji Maharaj ke vachan — chhote, saral, roz. Life, parents, naam jap aur mann ki baatein.</p>
+    <p class="links">
+      <a href="https://www.youtube.com/@12bibekdas" target="_blank" rel="noopener">▶ YouTube</a>
+      <a href="https://github.com/bibek-cse" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">Official: Bhajan Marg</a>
+    </p>
+    <div class="actions">
+      <a class="btn sub" href="https://www.youtube.com/@12bibekdas?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
+      <button class="btn ghost" id="installBtn" hidden>Install app</button>
+    </div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="all">Home</button>
+  <button class="tab" data-tab="shorts">Shorts</button>
+  <button class="tab" data-tab="videos">Videos</button>
+  <button class="tab" data-tab="about">About</button>
+</nav>
+
+<main id="library">
+  <div class="chips" id="sortChips">
+    <button class="chip active" data-sort="latest">Latest</button>
+    <button class="chip" data-sort="popular">Popular</button>
+    <button class="chip" data-sort="oldest">Oldest</button>
+    <span class="sep"></span>
+    <button class="chip src" data-src="all">All</button>
+    <button class="chip src" data-src="me">@12bibekdas</button>
+    <button class="chip src" data-src="bm">Bhajan Marg</button>
+  </div>
+  <div class="chips topics" id="topicChips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden></p>
+</main>
+
+<section id="about" class="about" hidden>
+  <h3>About Radhe Vani</h3>
+  <p>Radhe Vani is a fan <b>seva</b> page that collects short satsang clips of
+  <b>Pujya Shri Hit Premanand Govind Sharan Ji Maharaj</b> in one easy, swipeable place.
+  New videos are pulled in automatically every few hours from
+  <a href="https://www.youtube.com/@12bibekdas" target="_blank" rel="noopener">@12bibekdas</a> and the official
+  <a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">Bhajan Marg</a> channel.</p>
+  <p class="note">This is <b>not</b> an official channel or website of Maharaj Ji. All teachings and original recordings belong to
+  Bhajan Marg — please watch, like and subscribe there too. Videos play through YouTube's own player.</p>
+  <p class="note">Made with 🙏 by <a href="https://github.com/bibek-cse" target="_blank" rel="noopener">Bibek Das</a>.
+  <span id="updated"></span></p>
+</section>
+
+<footer class="foot">Radhe Radhe 🙏 · Fan seva page · Credit: <a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">Bhajan Marg</a></footer>
+
+<!-- Reel viewer -->
+<div class="viewer" id="viewer" hidden>
+  <button class="close" id="closeViewer" aria-label="Close">✕</button>
+  <div class="reels" id="reels"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
