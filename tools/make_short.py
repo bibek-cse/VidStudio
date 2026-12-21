@@ -1,83 +1,43 @@
-"""Radhe Vani Shorts — Jaspal-style template.
+"""Radhe Vani — modern Jaspal-style Short maker.
 
-Black 9:16 canvas, 4:3 footage panel in the middle, fixed headline above it
-(white + yellow keywords), kinetic Hinglish captions over the footage in three
-mixed styles, cuts every ~2.4 s, soft instrumental underneath.
+Design: blurred colour backdrop of the current shot, rounded glowing 4:3 footage card,
+headline with a yellow highlighter on the key phrase, word-by-word Hinglish captions
+on the lower-middle of the footage, progress bar, topic chip and a follow end card.
+Cuts every ~2.4 s; Radhe Vani's own instrumental underneath.
 
-Footage: original procedural scenes, or a real clip you have the right to use:
+  python tools/make_short.py --script phone_bachpan          # one script from data/scripts.json
+  python tools/make_short.py --all                          # every script
+  python tools/make_short.py --script phone_bachpan --still 1,8,23
+  python tools/make_short.py --clip clip.mp4 --head "Phone ya\\n*bachpan?" --srt cap.srt [--start S --dur D --credit @x]
 
-  python render.py --clip satsang.mp4 --head "Phone ya\n*bachpan?" --srt captions.srt \
-                   [--start 12.5] [--dur 30] [--credit "@BhajanMarg"] [--name my_short]
-
-Vertical clips fill the screen; landscape clips sit in the middle panel. Captions
-are drawn on the lower-middle of the video. Original audio is kept with the
-instrumental mixed in quietly underneath.
-
-usage: python render.py [short_id ...] [--still T1,T2]
+--clip is only for footage you have the right to use (your own recording or written permission).
+In captions, |*word starts a yellow line and |~word an italic line; *word in a headline starts the highlight.
 """
-import math, random, subprocess, sys, os
+import json, math, os, random, subprocess, sys
 import numpy as np
 import cairocffi as cairo
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 720, 1280, 30
-PX, PY, PW, PH = 0, 372, 720, 540          # footage panel (4:3), like Jaspal's ~29–71% band
+PW, PH = 720, 540                     # scene drawing size (4:3)
+CX, CY, CW, CH = 36, 400, 648, 486    # footage card on the canvas
+RAD = 34
 YELLOW = (255, 212, 0)
-ROOT = os.path.dirname(os.path.abspath(__file__))
-MUSIC = os.path.join(os.path.dirname(ROOT), "evening.mp3")
+TOOLS = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(TOOLS)
+MUSIC = os.path.join(REPO, "evening.mp3")
+FONTS = os.path.join(TOOLS, "fonts")
+SHOT, CUE, END = 2.4, 3.0, 2.2        # cut length, caption length, end card length
 
-GF = "/usr/share/fonts/truetype/google-fonts/"
-def font(path, size, var=None):
-    f = ImageFont.truetype(path, size)
+def font(name, size, var=None):
+    f = ImageFont.truetype(os.path.join(FONTS, name), size)
     if var: f.set_variation_by_name(var)
     return f
-HEAD = lambda s: font(GF + "ofl/montserrat/Montserrat[wght].ttf", s, "ExtraBold")
-CAP_BOLD = lambda s: font("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf", s)
-CAP_ITAL = lambda s: font(GF + "Lora-Italic-Variable.ttf", s, "Bold Italic")
-SMALL = lambda s: font(GF + "ofl/montserrat/Montserrat[wght].ttf", s, "SemiBold")
-
-# ---------------------------------------------------------------- scripts
-# Original lines written for Radhe Vani (not quotations).
-SHORTS = {
- "01_phone_bachpan": dict(
-   head="Phone rakho,\n*bachpan dekho.",
-   title="Phone Rakho, Bachpan Dekho! 📱❤️",
-   shots=["window_rain", "sunrise", "kite", "diya", "lotus", "sunset_birds", "stars", "sunrise", "kite", "sunset_birds"],
-   cues=["bachche bade|*ho jaate hain|~bahut jaldi",
-         "aur hum kehte|rahe|*bas ek minute",
-         "aaj woh|*phone|~side mein rakho",
-         "unki baat|*poori suno|~bina jaldi ke",
-         "unhe tumhara|*time chahiye|~gift nahi",
-         "ek kahani|*saath padho|~ek game khelo",
-         "yahi pal|*wapas nahi|~aate dost",
-         "phone rakho|*bachpan|~dekho"]),
- "02_gussa_10_second": dict(
-   head="Gussa aaye toh\n*10 second ruko.",
-   title="Gussa Aaye Toh 10 Second Ruko! 🔥🙏",
-   shots=["storm", "waves", "diya", "lotus", "mountain", "stars", "sunrise", "lotus", "waves", "sunrise"],
-   cues=["gussa aata hai|*sab ko|~yeh normal hai",
-         "par us waqt|*jo bolte hain|~woh reh jaata hai",
-         "reply likh liya?|*abhi mat bhejo",
-         "ek lambi|*saans lo|~das tak gino",
-         "phir socho|*chot kahan|~lagi thi",
-         "'tum hamesha'|ki jagah|*'mujhe bura laga'",
-         "rishte|*jeet se|~bade hote hain",
-         "das second|*ruko|~sab badal jaata hai"]),
- "03_har_subah_naya_mauka": dict(
-   head="Har subah ek\n*naya mauka hai.",
-   title="Har Subah Ek Naya Mauka Hai! 🌅✨",
-   shots=["stars", "sunrise", "mountain", "sprout", "waves", "sunrise", "sprout", "sunset_birds", "mountain", "sunrise"],
-   cues=["kal jo hua|*woh kal tha|~chhod do",
-         "aaj ek|*naya page|~hai dost",
-         "bada kaam|*nahi|~chhota kadam",
-         "das minute|*padhai|~das minute walk",
-         "ek baar|*shukriya|~bolna sikho",
-         "girte ho|*toh uthna|~bhi tum hi ho",
-         "dheere dheere|*aadat|~ban jaati hai",
-         "har subah|*naya mauka|~hai dost"]),
-}
-CUE = 3.0          # seconds per caption cue
-SHOT = 2.4         # seconds per visual cut (Jaspal ~2–2.5 s)
+HEAD = lambda s: font("Montserrat.ttf", s, "ExtraBold")
+CAP_BOLD = lambda s: font("Inter-ExtraBold.otf", s)
+CAP_ITAL = lambda s: font("Lora-Italic.ttf", s, "Bold Italic")
+SEMI = lambda s: font("Montserrat.ttf", s, "Bold")
+TOPIC_LABEL = {"naam": "NAAM JAP", "bhakti": "BHAKTI", "mind": "MANN", "parents": "PARIVAR", "love": "PREM",
+               "youth": "YOUTH", "anger": "GUSSA", "karma": "KARMA", "life": "LIFE"}
 
 # ---------------------------------------------------------------- scenes (cairo, panel space)
 def grad(ctx, stops, y0=0, y1=PH):
@@ -212,184 +172,207 @@ SCENES = {k[3:]: v for k, v in globals().items() if k.startswith("sc_")}
 
 def scene_image(name, t, seed):
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, PW, PH); ctx = cairo.Context(surf)
-    z = 1 + .05 * t / SHOT                                   # slow push-in (Ken Burns)
+    z = 1 + .06 * t / SHOT
     ctx.translate(PW / 2, PH / 2); ctx.scale(z, z); ctx.translate(-PW / 2, -PH / 2)
     SCENES[name](ctx, t, seed)
-    arr = np.frombuffer(surf.get_data(), np.uint8).reshape(PH, surf.get_stride() // 4, 4)[:, :PW, [2, 1, 0]]
-    return arr
+    return np.frombuffer(surf.get_data(), np.uint8).reshape(PH, surf.get_stride() // 4, 4)[:, :PW, [2, 1, 0]]
 
-# ---------------------------------------------------------------- text
-def rich_line(draw, xy, text, fnt, base=(255, 255, 255), anchor="ma"):
-    """Draw a line where *word is yellow. Returns nothing; centred on x."""
-    parts = text.split(" "); widths = [draw.textlength(p.lstrip("*") + " ", font=fnt) for p in parts]
-    total = sum(widths) - draw.textlength(" ", font=fnt); x = xy[0] - total / 2
-    for p, w in zip(parts, widths):
-        draw.text((x, xy[1]), p.lstrip("*"), font=fnt, fill=YELLOW if p.startswith("*") else base)
-        x += w
+# ---------------------------------------------------------------- static layers
+def rounded_mask(w, h, r):
+    m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=255); return m
+CARD_MASK = rounded_mask(CW, CH, RAD)
 
-def headline_layer(head):
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img); f = HEAD(46)
-    lines = head.split("\n"); lh = 58; y0 = PY - 34 - lh * len(lines)
+def card_shadow():
+    s = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(s)
+    d.rounded_rectangle((CX - 6, CY + 10, CX + CW + 6, CY + CH + 22), RAD + 6, fill=(0, 0, 0, 200))
+    s = s.filter(ImageFilter.GaussianBlur(22))
+    b = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(b).rounded_rectangle((CX - 1, CY - 1, CX + CW, CY + CH), RAD + 1, outline=(255, 255, 255, 40), width=2)
+    return s, b
+SHADOW, BORDER = card_shadow()
+
+def text_w(f, s): return ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(s, font=f)
+
+def headline_layer(head, k):
+    """Headline lines centred above the card; key phrase gets a yellow highlighter that wipes in (k: 0..1)."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img); f = HEAD(50)
+    lines = head.split("\n"); lh = 66; y0 = CY - 44 - lh * len(lines)
     hl = False
     for i, ln in enumerate(lines):
-        # carry highlight across words after a leading * until line end
-        words = ln.split(" "); out = []
+        words = ln.split(" "); segs = []
         for w_ in words:
             if w_.startswith("*"): hl = True; w_ = w_[1:]
-            out.append(("*" if hl else "") + w_)
-        rich_line(d, (W / 2, y0 + i * lh), " ".join(out), f)
+            segs.append((w_, hl))
+        full = " ".join(w for w, _ in segs); x = W / 2 - text_w(f, full) / 2; y = y0 + i * lh
+        # highlighter box behind highlighted run
+        run = [j for j, (_, h_) in enumerate(segs) if h_]
+        if run:
+            pre = " ".join(w for w, _ in segs[:run[0]]); pre = pre + " " if pre else ""
+            hx0 = x + text_w(f, pre) - 12; hx1 = x + text_w(f, " ".join(w for w, _ in segs[:run[-1] + 1])) + 12
+            hx1 = hx0 + (hx1 - hx0) * k
+            if k > 0: d.rounded_rectangle((hx0, y - 4, hx1, y + 60), 12, fill=YELLOW)
+        for w_, h_ in segs:
+            col = (0, 0, 0) if (h_ and k >= 1) else (255, 255, 255)
+            d.text((x, y), w_, font=f, fill=col, stroke_width=0 if col == (0, 0, 0) else 2, stroke_fill=(0, 0, 0))
+            x += text_w(f, w_ + " ")
     return img
 
-def caption_line_img(text):
-    style = "y" if text.startswith("*") else "i" if text.startswith("~") else "w"
-    txt = text.lstrip("*~"); f = CAP_ITAL(50) if style == "i" else CAP_BOLD(48)
-    col = YELLOW if style == "y" else (255, 255, 255)
-    tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1))); bb = tmp.textbbox((0, 0), txt, font=f)
-    img = Image.new("RGBA", (bb[2] + 24, bb[3] + 24), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    d.text((12, 12), txt, font=f, fill=col, stroke_width=3, stroke_fill=(0, 0, 0))
-    sh = img.split()[3].filter(ImageFilter.GaussianBlur(6)).point(lambda a: int(a * .6))
-    out = Image.new("RGBA", img.size, (0, 0, 0, 0)); out.paste((0, 0, 0, 255), (0, 3), sh); out.alpha_composite(img)
+def chip_layer(topic):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img); f = SEMI(20)
+    label = TOPIC_LABEL.get(topic, "RADHE VANI"); tw = text_w(f, label) + 22
+    x0 = W / 2 - tw / 2 - 18; d.rounded_rectangle((x0, 96, x0 + tw + 36, 136), 20, fill=(255, 255, 255, 38), outline=(255, 255, 255, 70))
+    d.ellipse((x0 + 18, 110, x0 + 30, 122), fill=YELLOW)
+    d.text((x0 + 40, 104), label, font=f, fill=(255, 255, 255))
+    return img
+
+def footer_layer(credit=None):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.text((W / 2, CY + CH + 70), "Radhe Vani  ·  @12bibekdas", font=SEMI(22), fill=(255, 255, 255, 150), anchor="ma")
+    if credit:
+        d.text((CX + CW - 18, CY + 16), "Credit: " + credit, font=SEMI(18), fill=(255, 255, 255), anchor="ra", stroke_width=2, stroke_fill=(0, 0, 0))
+    return img
+
+# ---------------------------------------------------------------- captions (word by word)
+def caption_lines(txt):
+    """'a b|*c d|~e' -> [('w', ['a','b']), ('y', ['c','d']), ('i', ['e'])]"""
+    out = []
+    for part in txt.split("|"):
+        st = "y" if part.startswith("*") else "i" if part.startswith("~") else "w"
+        out.append((st, part.lstrip("*~").split()))
     return out
 
-def ease_back(x):
-    x = min(1, max(0, x)); c1 = 1.7; return 1 + (c1 + 1) * (x - 1) ** 3 + c1 * (x - 1) ** 2
+def draw_caption(fr, txt, ct, dur, y_center):
+    lines = caption_lines(txt); words = sum(len(w) for _, w in lines)
+    reveal = min(1.6, dur * .55); per = reveal / max(1, words)
+    fade = min(1, (dur - ct) / .18)
+    rows, idx = [], 0
+    for st, ws in lines:
+        f = CAP_ITAL(52) if st == "i" else CAP_BOLD(50)
+        rows.append((st, ws, f, idx)); idx += len(ws)
+    lh = 62; y = y_center - lh * len(rows) / 2
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+    for st, ws, f, i0 in rows:
+        x = W / 2 - text_w(f, " ".join(ws)) / 2
+        for j, w_ in enumerate(ws):
+            k = (ct - (i0 + j) * per) / .16
+            if k > 0:
+                active = (i0 + j) == min(words - 1, int(ct / per)) and ct < reveal + .3
+                col = YELLOW if (st == "y" or active) else (255, 255, 255)
+                a = int(255 * min(1, k) * fade)
+                dy = int(10 * (1 - min(1, k)))
+                d.text((x, y + dy), w_, font=f, fill=col + (a,), stroke_width=4, stroke_fill=(0, 0, 0, a))
+            x += text_w(f, w_ + " ")
+        y += lh
+    sh = layer.split()[3].filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * .5))
+    fr.paste((0, 0, 0, 255), (0, 4), sh)
+    fr.alpha_composite(layer)
 
-# ---------------------------------------------------------------- frame
-def make_frame(cfg, t, base, cue_imgs, clip_frame=None):
-    frame = base.copy()
-    shot_i = int(t // SHOT); st = t - shot_i * SHOT
-    if clip_frame is not None: panel = clip_frame
-    else: panel = scene_image(cfg["shots"][shot_i % len(cfg["shots"])], st, 7 + shot_i)
-    if st < 0.12: panel = (panel * (st / 0.12 * .6 + .4)).astype(np.uint8)          # tiny dip on cut
-    vign = cfg.setdefault("_vign", (1 - .35 * (np.hypot(*np.meshgrid(np.linspace(-1, 1, PW), np.linspace(-1, 1, PH))) / 1.42) ** 2)[..., None])
-    frame.paste(Image.fromarray((panel * vign).astype(np.uint8)), (PX, PY))
-    frame.alpha_composite(cfg["_head"])
-    ci = int(t // CUE)
-    if ci < len(cue_imgs):
-        ct = t - ci * CUE; y = PY + PH - 40
-        lines = cue_imgs[ci]; ys = []
-        for im in reversed(lines): y -= im.size[1] - 12; ys.append(y)
-        ys.reverse()
-        for j, (im, yy) in enumerate(zip(lines, ys)):
-            k = ease_back((ct - j * .14) / .22)
-            if k <= 0: continue
-            out_fade = min(1, (CUE - ct) / .15)
-            sz = (max(1, int(im.size[0] * (.7 + .3 * k))), max(1, int(im.size[1] * (.7 + .3 * k))))
-            im2 = im.resize(sz, Image.BILINEAR)
-            if out_fade < 1:
-                a = im2.split()[3].point(lambda v: int(v * out_fade)); im2.putalpha(a)
-            frame.alpha_composite(im2, (44, int(yy + (im.size[1] - sz[1]) / 2)))
-    return frame
+# ---------------------------------------------------------------- frame assembly
+def compose(panel_rgb, t, dur, head_cache, chip, footer, caption):
+    small = Image.fromarray(panel_rgb).resize((36, 27), Image.BILINEAR)
+    bg = small.resize((W * 2 // 3, H * 2 // 3), Image.BILINEAR).filter(ImageFilter.GaussianBlur(10)).resize((W, H), Image.BILINEAR)
+    bg = Image.blend(bg, Image.new("RGB", (W, H)), .5).convert("RGBA")
+    bg.alpha_composite(SHADOW)
+    card = Image.fromarray(panel_rgb).resize((CW, CH), Image.BILINEAR)
+    bg.paste(card, (CX, CY), CARD_MASK); bg.alpha_composite(BORDER)
+    k = min(1, t / .6); bg.alpha_composite(head_cache[min(10, int(k * 10))])
+    bg.alpha_composite(chip); bg.alpha_composite(footer)
+    if caption: draw_caption(bg, *caption, y_center=CY + CH * .76)
+    d = ImageDraw.Draw(bg)
+    d.rectangle((0, 0, W, 5), fill=(255, 255, 255, 40)); d.rectangle((0, 0, int(W * t / dur), 5), fill=YELLOW)
+    te = t - (dur - END)
+    if te > 0:                                    # follow end card
+        a = min(1, te / .35)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, int(170 * a))); od = ImageDraw.Draw(ov)
+        y = H / 2 - 60 + 20 * (1 - a)
+        od.text((W / 2, y), "Roz ek nayi seekh", font=HEAD(44), fill=(255, 255, 255, int(255 * a)), anchor="ma")
+        tw = text_w(SEMI(30), "Follow  @12bibekdas") + 60
+        od.rounded_rectangle((W / 2 - tw / 2, y + 84, W / 2 + tw / 2, y + 150), 33, fill=(255, 0, 51, int(255 * a)))
+        od.text((W / 2, y + 100), "Follow  @12bibekdas", font=SEMI(30), fill=(255, 255, 255, int(255 * a)), anchor="ma")
+        bg.alpha_composite(ov)
+    return bg.convert("RGB")
 
-def render(sid, still=None, clip=None):
-    cfg = SHORTS[sid]; dur = len(cfg["cues"]) * CUE
-    base = Image.new("RGBA", (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(base)
-    d.text((W / 2, H - 120), "Radhe Vani  ·  @12bibekdas", font=SMALL(22), fill=(140, 140, 140), anchor="ma")
-    cfg["_head"] = headline_layer(cfg["head"])
-    cue_imgs = [[caption_line_img(x) for x in c.split("|")] for c in cfg["cues"]]
-    if still is not None:
-        for s in still:
-            make_frame(cfg, s, base, cue_imgs).convert("RGB").save(f"{ROOT}/still_{sid}_{s:.1f}.jpg", quality=90)
-        return
-    out = f"{ROOT}/out/{sid}.mp4"; tmp = out[:-4] + ".tmp.mp4"; os.makedirs(f"{ROOT}/out", exist_ok=True)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-           "-stream_loop", "-1", "-i", MUSIC,
-           "-filter_complex", f"[1:a]atrim=0:{dur},afade=t=in:d=0.6,afade=t=out:st={dur - 1.5}:d=1.5,volume=0.9[a]",
-           "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "160k", "-t", str(dur), "-movflags", "+faststart", tmp]
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for i in range(int(dur * FPS)):
-        p.stdin.write(make_frame(cfg, i / FPS, base, cue_imgs).convert("RGB").tobytes())
+def encoder(out, dur, audio_args, afilter):
+    return subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+        *audio_args, "-filter_complex", afilter, "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.2f}", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+
+def finish(p, tmp, out):
     p.stdin.close()
-    if p.wait() == 0: os.replace(tmp, out); print("ok", out)
+    if p.wait() == 0: os.replace(tmp, out); print("ok", out); return True
+    return False
 
-# ---------------------------------------------------------------- real clip mode
+# ---------------------------------------------------------------- original Shorts from data/scripts.json
+def load_scripts():
+    with open(os.path.join(REPO, "data", "scripts.json"), encoding="utf-8") as f: return json.load(f)
+
+def render_script(sc, out_dir, still=None):
+    cues = sc["cues"]; dur = len(cues) * CUE + END
+    heads = [headline_layer(sc["head"], i / 10) for i in range(11)]
+    chip, footer = chip_layer(sc.get("topic")), footer_layer()
+    def frame(t):
+        si = int(t // SHOT); panel = scene_image(sc["shots"][si % len(sc["shots"])], t - si * SHOT, 11 + si)
+        if t - si * SHOT < .1: panel = (panel * .55).astype(np.uint8)
+        ci = int(t // CUE); cap = (cues[ci], t - ci * CUE, CUE) if ci < len(cues) else None
+        return compose(panel, t, dur, heads, chip, footer, cap)
+    if still:
+        for s in still: frame(s).save(os.path.join(out_dir, f"still_{sc['id']}_{s:g}.jpg"), quality=90)
+        return None
+    out = os.path.join(out_dir, sc["id"] + ".mp4"); tmp = out[:-4] + ".tmp.mp4"
+    p = encoder(tmp, dur, ["-stream_loop", "-1", "-i", MUSIC],
+                f"[1:a]atrim=0:{dur},afade=t=in:d=0.6,afade=t=out:st={dur - 1.5}:d=1.5,volume=0.9[a]")
+    for i in range(int(dur * FPS)): p.stdin.write(frame(i / FPS).tobytes())
+    return out if finish(p, tmp, out) else None
+
+# ---------------------------------------------------------------- real clip mode (footage you have the right to use)
 def parse_srt(path, start, dur):
-    import re as _re
     def ts(x):
-        h, m, r = x.split(":"); sec, ms = r.replace(".", ",").split(","); return int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000
+        h, m, r = x.strip().split(":"); s_, ms = r.replace(".", ",").split(","); return int(h) * 3600 + int(m) * 60 + int(s_) + int(ms) / 1000
     cues = []
     for block in open(path, encoding="utf-8-sig").read().strip().split("\n\n"):
         ls = [l for l in block.strip().splitlines() if l.strip()]
         tl = next((l for l in ls if "-->" in l), None)
         if not tl: continue
-        a, b = [ts(x.strip()) for x in tl.split("-->")]
+        a, b = [ts(x) - start for x in tl.split("-->")]
         txt = " ".join(ls[ls.index(tl) + 1:])
-        a, b = a - start, b - start
+        if "|" not in txt and ("*" in txt or "~" in txt):
+            parts = []
+            for w_ in txt.split():
+                if w_[0] in "*~" or not parts: parts.append(w_)
+                else: parts[-1] += " " + w_
+            txt = "|".join(parts)
         if b > 0 and a < dur: cues.append((max(0, a), min(dur, b), txt))
     return cues
 
-def split_lines(txt):
-    """'pehle *socho phir ~bolo' -> 2-3 short stacked lines, 2-3 words each."""
-    if "|" in txt: return txt.split("|")
-    if "*" in txt or "~" in txt:   # a marker starts a new styled line
-        out = []
-        for w_ in txt.split():
-            if w_[0] in "*~" or not out: out.append(w_)
-            else: out[-1] += " " + w_
-        return out
-    w = txt.split(); n = 3 if len(w) > 5 else 2 if len(w) > 2 else 1; k = math.ceil(len(w) / n)
-    return [" ".join(w[i:i + k]) for i in range(0, len(w), k)]
-
-def probe(path):
-    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
-                          "-of", "default=nw=1", path], capture_output=True, text=True).stdout
-    d = dict(l.split("=") for l in out.split())
-    return int(d["width"]), int(d["height"]), float(d["duration"])
-
-def render_clip(clip, head, srt=None, start=0.0, dur=None, credit="@BhajanMarg", name="clip_short"):
-    cw, ch, cd = probe(clip); dur = min(dur or cd - start, cd - start, 60)
-    vertical = ch > cw
-    fw, fh, fx, fy = (W, H, 0, 0) if vertical else (PW, PH, PX, PY)
-    vf = f"scale={fw}:{fh}:force_original_aspect_ratio=increase,crop={fw}:{fh},fps={FPS}"
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(dur), "-i", clip, "-vf", vf,
-                            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+def render_clip(clip, head, srt, start, dur, credit, name, out_dir, topic=None):
+    pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip], capture_output=True, text=True)
+    dur = min(dur or 60, float(pr.stdout) - start, 60)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(dur), "-i", clip,
+        "-vf", f"scale={PW}:{PH}:force_original_aspect_ratio=increase,crop={PW}:{PH},fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        stdout=subprocess.PIPE)
     cues = parse_srt(srt, start, dur) if srt else []
-    cue_imgs = [(a, b, [caption_line_img(x) for x in split_lines(t)]) for a, b, t in cues]
-    base = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-    top = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(top)
-    if vertical:   # dark gradient behind the headline so it reads over footage
-        g = np.zeros((420, W, 4), np.uint8); g[..., 3] = np.linspace(190, 0, 420)[:, None]; top.alpha_composite(Image.fromarray(g, "RGBA"), (0, 0))
-    hl = headline_layer(head)
-    if vertical: hl = hl.transform(hl.size, Image.AFFINE, (1, 0, 0, 0, 1, PY - 34 - 58 * (head.count("\n") + 1) - 110), Image.BILINEAR)
-    top.alpha_composite(hl)
-    d.text((W - 24, fy + 16 if not vertical else 420), "Credit: " + credit, font=SMALL(22), fill=(255, 255, 255), anchor="ra",
-           stroke_width=2, stroke_fill=(0, 0, 0))
-    d.text((W / 2, H - 120), "Radhe Vani  ·  @12bibekdas", font=SMALL(22), fill=(200, 200, 200), anchor="ma", stroke_width=2, stroke_fill=(0, 0, 0))
-    cap_y = int(fy + fh * (0.66 if vertical else 0.74))      # lower-middle of the video
-    out = f"{ROOT}/out/{name}.mp4"; tmp = out[:-4] + ".tmp.mp4"; os.makedirs(f"{ROOT}/out", exist_ok=True)
-    enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        "-ss", str(start), "-t", str(dur), "-i", clip, "-stream_loop", "-1", "-i", MUSIC,
-        "-filter_complex", f"[2:a]atrim=0:{dur},volume=0.12,afade=t=in:d=1,afade=t=out:st={max(0, dur - 1.5)}:d=1.5[m];[1:a][m]amix=inputs=2:duration=first:normalize=0[a]",
-        "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "160k", "-t", str(dur), "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
-    n = 0
-    while True:
-        raw = dec.stdout.read(fw * fh * 3)
-        if len(raw) < fw * fh * 3: break
+    heads = [headline_layer(head, i / 10) for i in range(11)]
+    chip, footer = chip_layer(topic), footer_layer(credit)
+    total = dur + END; out = os.path.join(out_dir, name + ".mp4"); tmp = out[:-4] + ".tmp.mp4"
+    p = encoder(tmp, total, ["-ss", str(start), "-t", str(dur), "-i", clip, "-stream_loop", "-1", "-i", MUSIC],
+        f"[2:a]atrim=0:{total},volume=0.12,afade=t=in:d=1,afade=t=out:st={total - 1.5}:d=1.5[m];[1:a]apad[v];[v][m]amix=inputs=2:duration=longest:normalize=0,atrim=0:{total}[a]")
+    n, last = 0, np.zeros((PH, PW, 3), np.uint8)
+    while n < int(total * FPS):
+        raw = dec.stdout.read(PW * PH * 3) if n < int(dur * FPS) else b""
+        if len(raw) == PW * PH * 3: last = np.frombuffer(raw, np.uint8).reshape(PH, PW, 3)
         t = n / FPS; n += 1
-        fr = base.copy(); fr.paste(Image.frombuffer("RGB", (fw, fh), raw), (fx, fy)); fr.alpha_composite(top)
-        for a, b, lines in cue_imgs:
-            if not a <= t < b: continue
-            ct = t - a; total = sum(im.size[1] - 12 for im in lines); y = cap_y - total / 2
-            for j, im in enumerate(lines):
-                k = ease_back((ct - j * .12) / .2)
-                if k > 0:
-                    sz = (max(1, int(im.size[0] * (.7 + .3 * k))), max(1, int(im.size[1] * (.7 + .3 * k))))
-                    fr.alpha_composite(im.resize(sz, Image.BILINEAR), (int((W - sz[0]) / 2), int(y + (im.size[1] - sz[1]) / 2)))
-                y += im.size[1] - 12
-        enc.stdin.write(fr.convert("RGB").tobytes())
-    enc.stdin.close(); dec.wait()
-    if enc.wait() == 0 and n: os.replace(tmp, out); print("ok", out, f"{n / FPS:.1f}s")
+        cap = next(((c, t - a, b - a) for a, b, c in cues if a <= t < b), None)
+        p.stdin.write(compose(last, t, total, heads, chip, footer, cap).tobytes())
+    dec.wait(); return out if finish(p, tmp, out) else None
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
+    a = sys.argv[1:]; opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    out_dir = opt("--out", os.path.join(TOOLS, "out")); os.makedirs(out_dir, exist_ok=True)
     if "--clip" in a:
-        opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
         render_clip(opt("--clip"), opt("--head", "Radhe *Radhe").replace("\\n", "\n"), opt("--srt"), float(opt("--start", 0)),
-                    float(opt("--dur")) if opt("--dur") else None, opt("--credit", "@BhajanMarg"), opt("--name", "clip_short"))
+                    float(opt("--dur")) if opt("--dur") else None, opt("--credit"), opt("--name", "clip_short"), out_dir, opt("--topic"))
         sys.exit()
-    args = sys.argv[1:]; still = None
-    if "--still" in args:
-        i = args.index("--still"); still = [float(x) for x in args[i + 1].split(",")]; del args[i:i + 2]
-    for sid in (args or list(SHORTS)): render(sid, still)
+    scripts = {s["id"]: s for s in load_scripts()}
+    ids = list(scripts) if "--all" in a else [opt("--script", next(iter(scripts)))]
+    still = [float(x) for x in opt("--still").split(",")] if "--still" in a else None
+    for i in ids: render_script(scripts[i], out_dir, still)

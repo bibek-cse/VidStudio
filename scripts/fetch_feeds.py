@@ -130,6 +130,55 @@ def fetch_one(channel, url, is_short):
     return items
 
 
+# ---------- optional YouTube search discovery (needs repo secret YT_API_KEY) ----------
+SEARCH_FILE = os.path.join(ROOT, "data", "search.json")
+BLOCK = ["health", "hospital", "kidney", "dialysis", "death", "died", "breaking", "news", "तबीयत", "निधन", "अस्पताल",
+         "मौत", "खबर", "ai voice", "deepfake", "viral video", "exposed", "fake"]
+
+
+def api(path, **params):
+    from urllib.parse import urlencode
+    params["key"] = os.environ["YT_API_KEY"]
+    with urllib.request.urlopen(f"https://www.googleapis.com/youtube/v3/{path}?{urlencode(params)}", timeout=30) as r:
+        return json.loads(r.read())
+
+
+def search_videos():
+    """Every 6 hours: search the queries in data/search.json for recent popular Shorts.
+    Results are shown as YouTube embeds credited to their own uploader."""
+    if not os.environ.get("YT_API_KEY") or datetime.now(timezone.utc).hour % 6:
+        return []
+    cfg = json.load(open(SEARCH_FILE, encoding="utf-8"))
+    since = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - cfg.get("days", 21) * 86400, timezone.utc)
+    ids, meta = [], {}
+    for q in cfg["queries"]:
+        res = api("search", part="snippet", q=q, type="video", videoDuration="short", order="viewCount", maxResults=15,
+                  relevanceLanguage="hi", regionCode="IN", safeSearch="strict", publishedAfter=since.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        for it in res.get("items", []):
+            vid, sn = it["id"]["videoId"], it["snippet"]
+            text = (sn["title"] + " " + sn.get("description", "")).lower()
+            if vid in meta or any(b in text for b in BLOCK) or sn["channelId"] in cfg.get("skip_channels", []):
+                continue
+            meta[vid] = sn; ids.append(vid)
+    if not ids:
+        return []
+    stats = {}
+    for i in range(0, len(ids), 50):
+        for it in api("videos", part="statistics,status", id=",".join(ids[i:i + 50])).get("items", []):
+            if it["status"].get("embeddable"):
+                stats[it["id"]] = int(it["statistics"].get("viewCount", 0))
+    out = []
+    for vid in ids:
+        if vid not in stats or stats[vid] < cfg.get("min_views", 50000):
+            continue
+        sn = meta[vid]
+        out.append({"id": vid, "title": sn["title"], "published": sn["publishedAt"], "short": True,
+                    "link": f"https://www.youtube.com/shorts/{vid}", "views": stats[vid], "src": "search",
+                    "channel": sn["channelTitle"], "channelUrl": f"https://www.youtube.com/channel/{sn['channelId']}"})
+    print(f"search: {len(out)} videos")
+    return out
+
+
 def main():
     try:
         with open(OUT, encoding="utf-8") as f:
@@ -154,13 +203,22 @@ def main():
         except Exception as exc:  # keep going if one feed fails
             print(f"feed failed for {ch['handle']}: {exc}", file=sys.stderr)
 
+    try:
+        for v in search_videos():
+            if known.get(v["id"], {}).get("src") in ("me", "bm"):
+                continue          # already known from an official feed
+            old = known.get(v["id"], {}); old.update(v); known[v["id"]] = old
+    except Exception as exc:
+        print(f"search failed: {exc}", file=sys.stderr)
+
     for v in known.values():
         v["topics"] = tag(v["title"])
         v["hook"] = overrides.get(v["id"]) or auto_hook(v["title"], v["topics"])
     videos = sorted(known.values(), key=lambda v: v.get("published") or "", reverse=True)[:MAX_VIDEOS]
     out = {
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "channels": {c["key"]: {"name": c["name"], "handle": c["handle"]} for c in CHANNELS},
+        "channels": {**{c["key"]: {"name": c["name"], "handle": c["handle"]} for c in CHANNELS},
+                     "search": {"name": "YouTube search", "handle": ""}},
         "videos": videos,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
