@@ -14,5 +14,26 @@
   "topic": "anger",
   "file": "originals/gussa_10_second.mp4",
   "date": "2026-12-21"
+ },
+ {
+  "id": "har_subah_naya_mauka",
+  "title": "Har Subah Ek Naya Mauka Hai! 🌅✨",
+  "head": "Har subah ek\n*naya mauka hai.",
+  "topic": "life",
+  "file": "originals/har_subah_naya_mauka.mp4",
+  "date": "2026-12-21",
+  "cfg": {
+   "pace": 3.6,
+   "captions": "word",
+   "footage": "drawn",
+   "music": 0.06,
+   "voice": "off",
+   "highlight": "box"
+  },
+  "qa": {
+   "lufs": -15.0,
+   "seconds": 31.0
+  },
+  "sources": []
  }
 ]
