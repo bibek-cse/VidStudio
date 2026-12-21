@@ -80,15 +80,17 @@ const channel=v=>'https://www.youtube.com/'+encodeURIComponent(channels[v.src].h
 const handle=v=>esc(channels[v.src].handle);
 const source=v=>`<a target="_blank" rel="noopener" href="${channel(v)}">${handle(v)}</a> · <a target="_blank" rel="noopener" href="${watch(v)}">मूल वीडियो ↗</a>`;
 const views=v=>Number(v.views)>0?new Intl.NumberFormat('en',{notation:'compact'}).format(v.views)+' views':'';
+const hookText=v=>hooks[v.id]||clean(v).split(" ").slice(0,9).join(" ");
+const hookHTML=v=>hookText(v).split(' ').map(w=>w.startsWith('*')?'<mark>'+esc(w.slice(1))+'</mark>':esc(w)).join(' ');
 const clean=v=>v.title.replace(/#(?!\d)\S+/g,'').replace(/\s*\|?\s*Bhajan Marg\s*$/i,'').trim()||v.title;
 function render(){
  const query=$('#search').value.trim().toLowerCase(),src=$('#src').value,sort=$('#sort').value;
- list=all.filter(v=>(tab==='all'||v.short===(tab==='shorts'))&&(src==='all'||v.src===src)&&(!topic||v.topics?.includes(topic))&&v.title.toLowerCase().includes(query));
+ list=all.filter(v=>(tab==='all'||v.short===(tab==='shorts'))&&(src==='all'||v.src===src)&&(!topic||v.topics?.includes(topic))&&(v.title+' '+hookText(v).replaceAll('*','')).toLowerCase().includes(query));
  list.sort((a,b)=>sort==='popular'?b.views-a.views:(sort==='latest'?-1:1)*String(a.published).localeCompare(String(b.published)));
  $('#topics').innerHTML=Object.entries({'':'सभी विषय',...topics}).map(([key,label])=>`<button data-topic="${key}" aria-pressed="${key===topic}">${label}</button>`).join('');
  $('#grid').innerHTML=list.map((v,i)=>`<article><button class="open" data-i="${i}">
  <span class="poster"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><b>${v.short?'Shorts':'Video'}</b><i>▶</i></span>
- <strong>${esc(clean(v))}</strong></button>
+ <strong>${hookHTML(v)}</strong></button>
  <div class="by">${source(v)}</div><a class="cut" href="studio.html?v=${v.id}">✂ Select clip</a><small>${views(v)} · ${esc((v.published||'').slice(0,10))}</small></article>`).join('');
  $('#grid').querySelectorAll('img').forEach(img=>img.onerror=()=>img.hidden=true);
  $('#status').textContent=list.length?'':all.length?'इस फ़िल्टर में कोई वीडियो नहीं मिला।':'वीडियो उपलब्ध नहीं हैं। कृपया फिर कोशिश करें।';
@@ -101,9 +103,11 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 $('#search').oninput=$('#sort').onchange=$('#src').onchange=render;
 const reels=$('#reels');
 function openViewer(index){
+ if($('#featurePlayer').src)$('#featurePlayer').src=$('#featurePlayer').src;
  reels.innerHTML=list.map((v,i)=>`<section class="reel" data-i="${i}">
+ <div class="focusTitle"><small>RADHE VANI &nbsp; / &nbsp; 15 SEC PREVIEW</small><div>${hookHTML(v)}</div></div>
  <div class="frame ${v.short?'short':''}"></div>
- <div class="details"><h3>${esc(v.title)}</h3>
+ <div class="details"><a class="editNow" href="studio.html?v=${v.id}">✂ Edit clip</a>
  <div>Uploader · ${source(v)}</div>
  <small>YouTube CC · हिन्दी उपलब्ध होने पर · पुनः उपयोग की अनुमति की पुष्टि नहीं हुई है।</small>
  <div class="tools"><button data-copy="${i}">Copy credits</button><button data-share="${i}">Share</button>
@@ -115,7 +119,7 @@ function openViewer(index){
   if(entry.intersectionRatio<0.55){frame.replaceChildren();return}
   if(frame.childElementCount)return;
   const v=list[+entry.target.dataset.i],f=document.createElement('iframe');
-  f.src='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=hi';
+  f.src='https://www.youtube-nocookie.com/embed/'+v.id+'?start=0&end=15&autoplay=1&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=hi';
   f.title=v.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;frame.append(f);
  }),{root:reels,threshold:[0,.55]});
  for(const r of reels.children)observer.observe(r);
@@ -141,6 +145,22 @@ async function load(){
   const d=await r.json();channels=d.channels;
   for(const [key,ch] of Object.entries(channels))$('#src').add(new Option(ch.handle,key));
   all=d.videos.filter(v=>/^[\w-]{11}$/.test(v.id)&&channels[v.src]?.handle?.startsWith('@'));
+  const picks=['f-RsW-jVDCk','3FnMqv3Tt1Q','USvWFm-jnWQ','9bjRvZ37CbM'].map(id=>all.find(v=>v.id===id)).filter(Boolean);
+  if(!picks.length)picks.push(...all.filter(v=>v.short&&v.src==='bm').slice(0,4));
+  if(picks.length){
+   const names={'f-RsW-jVDCk':'Muskaan','3FnMqv3Tt1Q':'Bachpan','USvWFm-jnWQ':'Naam jap','9bjRvZ37CbM':'Sach'};
+   const show=i=>{
+    const v=picks[i];
+    $('#featureTitle').innerHTML=hookHTML(v);
+    $('#featureCredit').innerHTML=source(v);
+    $('#featureEdit').href='studio.html?v='+v.id;
+    $('#featurePlayer').title=clean(v);
+    $('#featurePlayer').src='https://www.youtube-nocookie.com/embed/'+v.id+'?start=0&end=15&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=hi';
+    $('#featureChoices').innerHTML=picks.map((clip,n)=>`<button aria-pressed="${n===i}" data-pick="${n}">${names[clip.id]||'Clip '+(n+1)}</button>`).join('');
+   };
+   $('#featureChoices').onclick=e=>{if(e.target.dataset.pick!==undefined)show(+e.target.dataset.pick)};
+   $('#feature').hidden=false;const requested=new URLSearchParams(location.search).get("watch");show(Math.max(0,picks.findIndex(v=>v.id===requested)));
+  }
   $('#updated').textContent='Feed updated '+new Date(d.updated).toLocaleString('en-IN');
   render();
  }catch{ $('#status').textContent='वीडियो लोड नहीं हुए। कृपया पेज फिर खोलें।' }

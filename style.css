@@ -117,3 +117,32 @@ h3{margin:0 0 6px;max-height:3em;overflow:auto}
 .studioLink{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:11px 16px;margin:16px 0 -4px;border:1px solid #584430;background:#291f24;color:var(--gold);border-radius:14px;font-size:14px}
 .studioLink span{font-size:12px;color:#ffeac4}
 .cut{display:block;font-size:14px;color:#eee;padding:8px 0}
+.focusTitle{font:900 clamp(19px,3.35vh,33px)/1.12 Arial,sans-serif;text-align:center;width:min(90%,540px);padding-bottom:5px}
+.focusTitle small{display:block;font:700 10px/2.2 Arial;letter-spacing:2px;color:#dbb675}
+.reel{background:linear-gradient(#09090d,#17141e 48%,#030306);padding-top:46px}
+.frame.short{width:min(100%,32dvh);max-height:56dvh}
+.details{font-size:13px}
+.editNow{float:right;font-weight:bold}
+@media(max-height:570px){.focusTitle{display:none}}
+#feature{margin-top:24px;display:grid;grid-template-columns:1.1fr 1fr;background:radial-gradient(ellipse at 95% 40%,#422f1c 0%,#1d151b 40%,#080810 78%);border:1px solid #3a3033;border-radius:24px;align-items:center;padding:22px 5%}
+#featureTitle{font:900 clamp(34px,4.3vw,62px)/1.05 Arial,sans-serif;letter-spacing:-1.3px;margin:22px 0 15px;max-width:16ch}
+.featureCopy p,.featureScreen small{color:var(--muted)}
+.featureScreen{text-align:center}
+#featurePlayer{display:block;margin:auto auto 8px;width:min(100%,300px);aspect-ratio:9/16;height:auto;background:black;border-radius:14px}
+#featureChoices{display:flex;flex-wrap:wrap;gap:8px}
+#featureChoices button{background:#272329;font-size:14px;padding:8px 13px;border-radius:10px}
+#featureChoices [aria-pressed=true]{color:var(--gold);box-shadow:inset 0 0 0 1px #ad803b}
+#featureCredit{font-size:14px;color:var(--gold);margin:24px 0 14px}
+#featureEdit{display:inline-block;font-size:15px;padding:10px 18px}
+@media(max-width:720px){
+ #feature{display:flex;flex-direction:column;padding:18px 10px;gap:10px;text-align:center}
+ .featureCopy{display:contents}
+ #featureTitle{margin:0;max-width:100%;font-size:26px;letter-spacing:-.5px}
+ .featureCopy p{display:none}
+ .featureScreen{order:2;width:100%}
+ #featureChoices{order:1;gap:5px;justify-content:center}
+ #featureChoices button{padding:7px;font-size:12px}
+ #featurePlayer{width:min(100%,max(205px,30dvh))}
+ #featureCredit{order:3;margin:0}
+ #featureEdit{order:4}
+}

@@ -6,6 +6,9 @@ const message=t=>el('msg').textContent=t;
 const id=new URLSearchParams(location.search).get('v');
 const ref=/^[a-zA-Z0-9_-]{11}$/.test(id||'')?id:null;
 let src='',credit='',result='',busy=false,cancelled=false,context,audio;
+const portrait=new Image();
+portrait.src='dawn.webp';
+portrait.onload=()=>{if(!src&&!ref)refresh()};
 const demo=`0 Gusse mein
 1.3 reply likh diya?
 3 *Send mat karo.
@@ -16,7 +19,7 @@ const demo=`0 Gusse mein
 11.9 se replace karo.
 13.4 Phir baat karo.`;
 function reference(cut=false){
- const range=cut?'&start='+Math.floor(start())+'&end='+Math.ceil(end())+'&autoplay=1':'';
+ const range=cut?'&start='+Math.floor(start())+'&end='+Math.ceil(end())+'&autoplay=1':'&start=0&end=15';
  el('yt').src='https://www.youtube-nocookie.com/embed/'+ref+'?cc_load_policy=1&cc_lang_pref=hi'+range;
  el('original').href='https://www.youtube.com/watch?v='+ref+'&t='+Math.floor(start())+'s';
 }
@@ -27,6 +30,7 @@ if(ref){
   const v=d.videos.find(v=>v.id===ref);
   if(!v)return;
   el('refname').textContent=v.title;
+  if(!el('hook').value)el('hook').value=hooks[ref]||v.title.split('#')[0].slice(0,54);
   const newCredit=d.channels[v.src].handle+' • '+ref;
   if(el('credit').value===credit)el('credit').value=newCredit;
   credit=newCredit;refresh();
@@ -58,7 +62,7 @@ function cues(){
 const clamp=(v,max)=>Math.max(0,Math.min(v,max));
 function headline(){
  const words=el('hook').value.trim().split(/\s+/);
- let size=49,rows;
+ let size=el('layout').value==='focus'?39:49,rows;
  do{
   ctx.font='900 '+size+'px Arial,sans-serif';
   rows=[{width:0,parts:[]}];
@@ -75,14 +79,14 @@ function headline(){
   let x=355-(row.width-11)/2;
   for(const part of row.parts){
    ctx.fillStyle=part.gold?'#ffda52':'white';
-   ctx.fillText(part.text,x+part.width/2,144+(i-(rows.length-1)/2)*size*1.15,590);
+   ctx.fillText(part.text,x+part.width/2,(el('layout').value==='focus'?112:144)+(i-(rows.length-1)/2)*size*1.15,590);
    x+=part.width+11;
   }
  });
 }
 function draw(t,arr){
  const w=720,h=1280,lesson=el('layout').value==='lesson',top=lesson?212:0,frameH=lesson?738:h;
- const style=el('style').value;
+ const style=el('style').value,focus=el('layout').value==='focus';
  ctx.fillStyle='#130f1e';ctx.fillRect(0,0,w,h);
  if(src&&video.readyState>=2){
   const W=video.videoWidth,H=video.videoHeight;
@@ -90,32 +94,38 @@ function draw(t,arr){
   const x=clamp(W*el('x').value/100-sw/2,W-sw),y=clamp(H*el('y').value/100-sh*.37,H-sh);
   ctx.drawImage(video,x,y,sw,sh,0,top,w,frameH);
  }else if(!src&&!ref){
-  const glow=ctx.createRadialGradient(360,428,6,360,428,590);
-  glow.addColorStop(0,'#ab5236');glow.addColorStop(.48,'#512342');glow.addColorStop(1,'#140f21');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-  ctx.save();ctx.translate(360,428);ctx.strokeStyle='#ffce78';ctx.lineWidth=3;
-  for(let i=0;i<12;i++){
-   ctx.rotate(Math.PI/6);ctx.beginPath();ctx.moveTo(0,0);
-   ctx.bezierCurveTo(-68,-65,-46,-130,0,-182);ctx.bezierCurveTo(46,-130,68,-65,0,0);ctx.stroke();
+  if(portrait.naturalWidth){
+   // Use only the upper, text-free part of the illustrated cover.
+   const side=portrait.naturalWidth;
+   ctx.drawImage(portrait,0,0,side,side*.824,0,top,720,594);
+   const veil=ctx.createLinearGradient(0,top+420,0,top+594);
+   veil.addColorStop(0,'#130f1e00');veil.addColorStop(1,'#130f1e');
+   ctx.fillStyle=veil;ctx.fillRect(0,top+420,w,174);
   }
-  ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fillStyle='#ffde8d';ctx.fill();ctx.restore();
  }
  const shade=ctx.createLinearGradient(0,0,0,h);
- shade.addColorStop(0,'#080513ad');shade.addColorStop(.32,'#08051300');shade.addColorStop(.73,'#080513bc');shade.addColorStop(1,'#080513e0');
+ const alpha=Number(el('dark').value)/100;
+ const tint=x=>'rgba(5,4,12,'+(x*alpha)+')';
+ shade.addColorStop(0,tint(1));shade.addColorStop(.20,tint(.08));
+ shade.addColorStop(.39,tint(.03));shade.addColorStop(.58,tint(.83));
+ shade.addColorStop(.78,tint(1));shade.addColorStop(1,tint(.9));
  ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
  ctx.textAlign='center';
  if(lesson){
   ctx.fillStyle='#090810';ctx.fillRect(0,0,w,top);ctx.fillRect(0,top+frameH,w,h-top-frameH);
-  headline();
  }
- ctx.font='bold 24px Georgia';ctx.fillStyle='#ffda84';ctx.fillText('R A D H E   V A N I',338,980);
- ctx.font='bold 23px sans-serif';ctx.fillStyle='white';ctx.fillText(el('credit').value,350,1025,560);
+ if(lesson||focus){
+  ctx.save();ctx.shadowColor='black';ctx.shadowBlur=10;headline();ctx.restore();
+ }
+ ctx.font='bold 23px Arial';ctx.fillStyle='#ffda84';ctx.fillText('R A D H E   V A N I',338,980);
+ ctx.font='bold 21px sans-serif';ctx.fillStyle='white';ctx.fillText(el('credit').value,338,1018,550);
+ if(!src&&!ref){ctx.font='19px Arial';ctx.fillText('AI illustration · Original reflection, not a quote',338,1052,550)}
  const index=arr.findLastIndex(c=>c.t<=t),cue=arr[index];
  if(cue&&(cue.until===undefined||t<cue.until)){
   const words=(style==='bold'?cue.text.toUpperCase():cue.text).split(/\s+/),duration=(cue.until??arr[index+1]?.t??end()-start())-cue.t;
   const active=Math.min(words.length-1,Math.floor((t-cue.t)*words.length/duration));
   const emphasis=words.some(w=>w.startsWith('*'))?-1:words.reduce((best,w,i)=>w.length>words[best].length?i:best,0);
-  let size=style==='bold'?64:68,rows;
+  let size=style==='bold'?72:68,rows;
   do{
    ctx.font=(style==='bold'?'italic ':'')+'900 '+size+'px Arial, sans-serif';rows=[[]];
    words.forEach((word,i)=>{
@@ -126,7 +136,7 @@ function draw(t,arr){
    if(rows.length<=2&&rows.flat().every(w=>w.width<=578))break;
    size-=2;
   }while(size>=26);
-  ctx.lineJoin='round';ctx.lineWidth=10;ctx.strokeStyle='#100919';
+  ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#100919';
   rows.forEach((row,j)=>{
    let x=338-(row.reduce((a,b)=>a+b.width+14,0)-14)/2;
    const y=+el('level').value*12.8+(j-(rows.length-1)/2)*size*1.2;
@@ -143,21 +153,27 @@ function refresh(){
  let arr=[];try{arr=cues()}catch{}
  draw(src?Math.max(0,video.currentTime-start()):0,arr);
 }
-for(const key of ['start','end','x','y','zoom','credit','lines','style','level','hook'])el(key).oninput=refresh;
+for(const key of ['start','end','x','y','zoom','credit','lines','style','level','hook','dark','track'])el(key).oninput=refresh;
 el('start').onchange=()=>{if(src&&start()>=0&&start()<video.duration)video.currentTime=start();refresh()};
 video.onloadeddata=()=>{
  el('end').value=Math.min(end(),Math.floor(video.duration*100)/100);
  if(!ref){el('start').value=0;el('end').value=Math.min(15,Math.floor(video.duration*.75*100)/100)}
- if(start()<video.duration)video.currentTime=start();
+ if(start()<video.duration){
+  if('FaceDetector' in window){
+   if(start()!==video.currentTime)video.addEventListener('seeked',()=>findFace(true),{once:true});
+   else findFace(true);
+  }
+  video.currentTime=start();
+ }
  el('hint').textContent='Source: '+video.duration.toFixed(2)+' seconds. Pause and tap the face to frame it.';refresh();
 };
 video.onerror=()=>message('Cannot decode this video. Try another file or format.');
 video.onseeked=video.ontimeupdate=()=>{if(!busy&&!result)refresh()};
 el('file').onchange=()=>{
  const f=el('file').files[0];if(!f)return;
- video.pause();if(src)URL.revokeObjectURL(src);
+ video.pause();if(src)URL.revokeObjectURL(src);el('x').value=50;el('y').value=40;el('zoom').value=1;
  src=URL.createObjectURL(f);video.hidden=false;video.src=src;
- el('lines').value='';el('hook').value='';el('credit').value=credit;message('Add the spoken words and source credit.');refresh();
+ el('lines').value='';el('hook').value=hooks[ref]||'';el('credit').value=credit;message('Add the spoken words and source credit.');refresh();
 };
 function focusAt(x,y){
  el('x').value=100*x;el('y').value=100*y;refresh();
@@ -168,14 +184,19 @@ video.onclick=e=>{
  const scale=Math.min(box.width/video.videoWidth,box.height/video.videoHeight);
  focusAt(.5+(e.clientX-box.left-box.width/2)/(video.videoWidth*scale),.5+(e.clientY-box.top-box.height/2)/(video.videoHeight*scale));
 };
-el('face').onclick=async()=>{
+async function findFace(automatic=false){
+ const selectedSource=src,position=video.currentTime;
+ if(!src||busy)return;
+
  try{
   const faces=await new FaceDetector({fastMode:true}).detect(video);
   const r=faces.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;
+  if(busy||src!==selectedSource||Math.abs(video.currentTime-position)>.1)return;
   focusAt((r.x+r.width/2)/video.videoWidth,(r.y+r.height/2)/video.videoHeight);
   message('Face centered. Check framing throughout the cut.');
- }catch{message('Face detection unavailable. Pause and tap the face in the source video.')}
+ }catch{if(!automatic)message('Face detection unavailable. Pause and tap the face in the source video.')}
 };
+el('face').onclick=()=>findFace();
 for(const [button,key] of [['inPoint','start'],['outPoint','end']]){
  el(button).onclick=()=>{if(src){el(key).value=video.currentTime.toFixed(2);refresh()}};
 }
@@ -190,14 +211,17 @@ el('subs').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/x-subrip'}));a.download='RadheVani-Hinglish.srt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  }catch(e){message(e.message)}
 };
+let mixBus;
+el('music').onchange=()=>{el('trackPick').hidden=el('music').value!=='custom';refresh()};
+el('volume').oninput=()=>{el('percent').textContent=el('volume').value+'%';refresh()};
 function lock(on){
  busy=on;
- for(const k of ['file','words','edit','play','export','sample'])el(k).disabled=on;
+ for(const k of ['file','words','mix','edit','play','export','sample'])el(k).disabled=on;
  el('cancel').hidden=!on;video.controls=!on;
 }
 el('cancel').onclick=()=>{cancelled=true};
 async function run(record){
- let stream,recorder,finished;
+ let stream,recorder,finished,bed;
  try{
   if(ref&&!src)throw Error('Load the matching source file to render. To preview YouTube use the reference button.');
   validateRange();const arr=cues();
@@ -206,13 +230,27 @@ async function run(record){
   if(src&&video.readyState<2)throw Error('Wait for a playable video.');
   cancelled=false;video.pause();refresh();lock(true);
   if(ref)reference();
-  if(src){
+  const music=el('music').value;
+  const withBed=music!=='none'&&Number(el('volume').value)>0;
+  if(src||withBed){
    if(!context){
     context=new AudioContext();const node=context.createMediaElementSource(video);
-    audio=context.createMediaStreamDestination();node.connect(audio);node.connect(context.destination);
+    audio=context.createMediaStreamDestination();
+    const limiter=context.createDynamicsCompressor();
+    limiter.threshold.value=-4;limiter.ratio.value=12;limiter.knee.value=3;
+    limiter.connect(audio);limiter.connect(context.destination);
+    node.connect(limiter);mixBus=limiter;
    }
    await context.resume();
-   if(video.currentTime!==start()||video.seeking){
+   if(withBed){
+    message('Preparing music…');
+    const file=el('track').files[0];
+    if(music==='custom'&&!file)throw Error('Select a licensed audio file or switch music off.');
+    const bytes=music==='custom'?await file.arrayBuffer():await (await fetch('evening.mp3')).arrayBuffer();
+    bed=context.createBufferSource();bed.buffer=await context.decodeAudioData(bytes);
+    bed.loop=true;
+   }
+   if(src&&(video.currentTime!==start()||video.seeking)){
     await new Promise((resolve,reject)=>{
      const timeout=setTimeout(()=>reject(Error('Could not seek to start.')),8000);
      video.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()},{once:true});video.currentTime=start();
@@ -224,7 +262,7 @@ async function run(record){
    const mimeType=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m=>window.MediaRecorder?.isTypeSupported(m));
    if(!mimeType||!canvas.captureStream)throw Error('Video recording unavailable in this browser. Try Chrome.');
    stream=canvas.captureStream(30);
-   if(src)stream.addTrack(audio.stream.getAudioTracks()[0].clone());
+   if(src||withBed)stream.addTrack(audio.stream.getAudioTracks()[0].clone());
    recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:4500000});
    const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
    let failed=false;recorder.onerror=()=>{failed=true;cancelled=true};
@@ -232,6 +270,13 @@ async function run(record){
    recorder.start();
   }
   if(src)await video.play();
+  if(bed){
+   const g=context.createGain(),t=context.currentTime,len=end()-start(),gain=Number(el('volume').value)/100;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.2);
+   g.gain.setValueAtTime(gain,t+len-Math.min(.65,len/3));
+   g.gain.linearRampToValueAtTime(0,t+len);
+   bed.connect(g);g.connect(mixBus);bed.start(t);bed.stop(t+len);
+  }
   const origin=performance.now(),duration=end()-start();
   while(!cancelled){
    const t=src?video.currentTime-start():(performance.now()-origin)/1000;
@@ -256,6 +301,7 @@ async function run(record){
  }catch(e){message(e.message)}
  finally{
   video.pause();if(recorder?.state==='recording')recorder.stop();
+  if(bed){try{bed.stop()}catch{}bed.disconnect()}
   stream?.getTracks().forEach(track=>track.stop());lock(false);
  }
 }
@@ -276,7 +322,10 @@ el('import').onchange=async e=>{
    if(words)lines.push(Math.max(0,from-start()).toFixed(3)+'-'+(Math.min(end(),to)-start()).toFixed(3)+' '+words);
   }
   if(!lines.length)throw Error('No captions overlap this cut.');
-  el('lines').value=lines.join('\n');refresh();cues();message('Imported '+lines.length+' cues. Review the wording before export.');
+  el('lines').value=lines.join('\n');refresh();
+  const parsed=cues();
+  if(parsed.some(c=>c.text.split(/\s+/).length>4))el('split').click();
+  else message('Imported '+lines.length+' cues. Review the wording before export.');
  }catch(e){message(e.message)}
  finally{el('import').value=''}
 };

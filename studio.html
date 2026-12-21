@@ -59,10 +59,10 @@ canvas{max-width:100%;width:min(100%,39vh);height:auto;background:black;border-r
 <small>Choose a 1–60 second excerpt. Tap the speaker’s face in the source frame, then adjust the crop. Framing stays fixed during this cut.</small>
 </fieldset>
 <fieldset id="words"><h2>03 &nbsp; Presentation</h2>
-<label>Shorts layout <select id="layout"><option value="lesson">Headline + speaker</option><option value="portrait">Full-screen speaker</option></select></label>
+<label>Shorts layout <select id="layout"><option value="focus">Spotlight · dark gradient</option><option value="lesson">Headline + speaker</option><option value="portrait">Full-screen speaker</option></select></label>
 <label id="headline">Editorial hook · separate from speech<input id="hook" maxlength="54" placeholder="Man ko *shaant kaise karein?"></label>
-<label>Caption style <select id="style"><option value="phrase">Key phrase</option><option value="bold">Bold italic · CAPS</option><option value="karaoke">Word by word</option></select></label>
-<label>Caption height<input id="level" type="range" min="55" max="70" value="62"></label>
+<label>Caption style <select id="style"><option value="bold" selected>Bold italic · CAPS</option><option value="phrase">Key phrase</option><option value="karaoke">Word by word</option></select></label>
+<label>Dark shading<input type="range" id="dark" min="0" max="100" value="82"></label><label>Caption height<input id="level" type="range" min="55" max="70" value="62"></label>
 <small>Keep the face clear. Start with one question and cut after the complete answer. Highlight a keyword with *.</small>
 <h2>04 &nbsp; On-screen captions</h2>
 <label>Seconds from the cut start, then spoken Hinglish. One phrase per line. Use * before a word for emphasis.</label>
@@ -72,9 +72,15 @@ canvas{max-width:100%;width:min(100%,39vh);height:auto;background:black;border-r
 <div class="rows"><button id="split">Split into phrases</button><button id="stamp">+ Current time</button><button id="subs">↓ SRT</button></div>
 <label>On-screen source credit<input id="credit" maxlength="60" value="Radhe Vani original"></label>
 <small>Transcribe the selected speech accurately. Don’t present your own commentary as Maharaj Ji’s words. Check the source credit before exporting.</small></fieldset>
+<fieldset id="mix"><h2>05 &nbsp; Background music</h2>
+<label>Soundtrack <select id="music"><option value="original">Radhe Vani · evening strings</option><option value="none">Off</option><option value="custom">My licensed song</option></select></label>
+<label id="trackPick" hidden>Choose an audio file you can use<input id="track" type="file" accept="audio/*"></label>
+<label>Music level <output id="percent">12%</output><input type="range" min="0" max="60" value="12" id="volume"></label>
+<small>Voice stays in front. Music fades in and out. For YouTube-only songs, export with music off and use Add sound in Shorts.</small>
+</fieldset>
 </div>
 <aside><canvas id="screen" width="720" height="1280" aria-label="Vertical preview"></canvas>
 <div class="rows" id="out"><button id="play">Preview</button><button class="primary" id="export">Export Short</button><button id="cancel" hidden>Stop</button></div>
 <div id="msg" role="status"></div><a hidden id="save">Download Short</a>
-<small>720 × 1280 · Keep this tab open during export.</small><a href="sample.mp4">Watch the original caption demo ↗</a></aside></div>
-</main><script src="studio.js"></script></body></html>
+<small>720 × 1280 · Keep this tab open during export.</small><a href="sample.mp4">Watch the style demo ↗</a></aside></div>
+</main><script src="hooks.js"></script><script src="studio.js"></script></body></html>

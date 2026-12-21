@@ -1,6 +1,6 @@
 // Network-first for data, cache-first for the app shell.
-const CACHE = "radhe-vani-v5";
-const SHELL = ["./", "index.html", "style.css", "app.js", "studio.html", "studio.js", "lotus.webp", "dawn.webp", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "radhe-vani-v6";
+const SHELL = ["./", "index.html", "style.css", "app.js", "hooks.js", "evening.mp3", "studio.html", "studio.js", "lotus.webp", "dawn.webp", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
