@@ -1,4 +1,4 @@
-// VidStudio — load a video, auto-caption it offline with Whisper, style the captions on the
+// ShortsStudio — load a video, auto-caption it offline with Whisper, style the captions on the
 // lower-middle, and export a captioned video. Everything runs in this browser; nothing is uploaded.
 import { toHinglish } from "./translit.js";
 
@@ -109,7 +109,7 @@ function drawCaption(cue, t, box) {
   const words = cue.text.split(/\s+/).filter(Boolean);
   const lines = wrap(words, font, (box ? box.w : W) - 70), lh = size * 1.22;
   const dur = cue.end - cue.start, ct = t - cue.start, n = words.length;
-  const per = mode === "word" ? Math.min(0.35, (dur * 0.7) / n) : 0;
+  const per = mode === "word" ? Math.max(0.001, dur / Math.max(1,n)) : 0;
   const active = mode === "word" ? Math.min(n - 1, Math.floor(ct / Math.max(per, 1e-3))) : -1;
   const fadeOut = Math.min(1, (dur - ct) / 0.15);
   // lower-middle: of the full frame, or of the card in Card layout
@@ -128,7 +128,7 @@ function drawCaption(cue, t, box) {
         ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3;
         ctx.lineWidth = size * 0.17; ctx.strokeStyle = "#000"; ctx.strokeText(word, x, y + dy);
         ctx.shadowColor = "transparent";
-        ctx.fillStyle = (w.startsWith("*") || i === active) ? Y : "#fff"; ctx.fillText(word, x, y + dy);
+        ctx.fillStyle = (w.startsWith("*") || i === active) ? val("accent") : "#fff"; ctx.fillText(word, x, y + dy);
         ctx.restore();
       }
       x += ctx.measureText(word + " ").width;
@@ -144,7 +144,9 @@ function draw() {
   const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
   let box = null;
   if (val("layout") === "fill") {
-    cover(video, vw, vh, 0, 0, W, H);
+    const z = 1 + (num("zoom") || 0) / 100 * (0.5 + 0.5 * Math.sin(t * 0.8));
+    ctx.save(); ctx.filter = val("grade") === "warm" ? "contrast(1.08) saturate(1.12) sepia(.09)" : val("grade") === "cinema" ? "contrast(1.12) saturate(.85)" : "none";
+    cover(video, vw, vh, (W-W*z)/2, (H-H*z)/2, W*z, H*z); ctx.restore();
     const g = ctx.createLinearGradient(0, H * 0.45, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
     ctx.fillStyle = g; ctx.fillRect(0, H * 0.45, W, H * 0.55);
     const tg = ctx.createLinearGradient(0, 0, 0, 380); tg.addColorStop(0, "rgba(0,0,0,.6)"); tg.addColorStop(1, "rgba(0,0,0,0)");
@@ -188,7 +190,7 @@ function ensureAudio() {
   voiceGain = AC.createGain(); musicGain = AC.createGain(); dest = AC.createMediaStreamDestination();
   src.connect(voiceGain); voiceGain.connect(AC.destination); voiceGain.connect(dest);
   musicGain.connect(AC.destination); musicGain.connect(dest);
-  fetch("evening.mp3").then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(b => musicBuf = b).catch(() => {});
+  fetch("evening.mp3").then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(b => { if (!$("#musicFile").files.length) { musicBuf = b; if (!video.paused) startMusic(); } }).catch(() => {});
 }
 function startMusic() {
   if (!AC) return; AC.resume(); voiceGain.gain.value = num("voiceVol");
@@ -196,6 +198,8 @@ function startMusic() {
   musicSrc = AC.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true;
   musicGain.gain.value = num("musicVol"); musicSrc.connect(musicGain); musicSrc.start();
 }
+$("#musicFile").onchange = async e => { const file = e.target.files[0]; if (!file) return; try { ensureAudio(); const decoded = await AC.decodeAudioData(await file.arrayBuffer()); stopMusic(); musicBuf = decoded; $("#music").checked = true; if (!video.paused) startMusic(); $("#musicStatus").textContent = file.name; } catch(err) { $("#musicStatus").textContent = "Unable to decode audio: " + err.message; } };
+$("#preset").onchange = () => { const p = val("preset"); if(p==="custom") return; const settings = p==="spiritual" ? ["fill","word",3,54,69,5,"warm", "#ffd400"] : p==="documentary" ? ["card","line",5,46,65,0,"cinema","#ffd400"] : ["fill","word",3,60,66,8,"cinema","#ffd400"]; ["layout","style","wpc","size","pos","zoom","grade","accent"].forEach((id,i)=>$("#"+id).value=settings[i]); draw(); };
 function stopMusic() { try { musicSrc?.stop(); } catch {} musicSrc = null; }
 $("#musicVol").oninput = () => musicGain && (musicGain.gain.value = num("musicVol"));
 $("#voiceVol").oninput = () => voiceGain && (voiceGain.gain.value = num("voiceVol"));
@@ -317,7 +321,7 @@ $("#export").onclick = async () => {
   const done = new Promise(r => rec.onstop = r);
   const t0 = trimStart(), t1 = trimEnd(), bar = $("#exportProgress");
   S.exporting = true; $("#export").disabled = true; $("#download").hidden = true;
-  video.pause(); video.currentTime = t0; await new Promise(r => video.addEventListener("seeked", r, { once: true }));
+  video.pause(); if (Math.abs(video.currentTime - t0) > 0.001) { await new Promise(r => { video.addEventListener("seeked", r, { once: true }); video.currentTime = t0; }); }
   rec.start(250); await video.play();
   await new Promise(resolve => {
     const tick = () => {
@@ -331,7 +335,7 @@ $("#export").onclick = async () => {
   S.exporting = false; $("#export").disabled = false;
   const ext = mime.includes("mp4") ? "mp4" : "webm";
   const blob = new Blob(chunks, { type: mime.split(";")[0] });
-  const link = $("#download"); link.href = URL.createObjectURL(blob); link.download = `${S.name}_vidstudio.${ext}`;
+  const link = $("#download"); link.href = URL.createObjectURL(blob); link.download = `${S.name}_shortsstudio.${ext}`;
   link.textContent = `⤓ Download ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)`; link.hidden = false;
   progress(bar, 1, "Export finished");
 };
