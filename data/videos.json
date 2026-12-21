@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T13:07:36+00:00",
+ "updated": "2026-12-21T13:38:52+00:00",
  "channels": {
   "me": {
    "name": "Bibek Das",
@@ -8,6 +8,10 @@
   "bm": {
    "name": "Bhajan Marg (Official)",
    "handle": "@BhajanMarg"
+  },
+  "search": {
+   "name": "YouTube search",
+   "handle": ""
   }
  },
  "videos": [
@@ -17,7 +21,7 @@
    "published": "2026-12-21T11:15:17+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=8dQkyKSuou0",
-   "views": 6211,
+   "views": 11707,
    "src": "bm",
    "topics": [],
    "hook": "*सुख लेने की लालसा ही सबसे बड़ा … ✨"
@@ -28,7 +32,7 @@
    "published": "2026-12-21T10:32:51+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/3FnMqv3Tt1Q",
-   "views": 11981,
+   "views": 14781,
    "src": "bm",
    "topics": [
     "youth"
@@ -41,7 +45,7 @@
    "published": "2026-12-21T04:54:20+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=yLp6OvnfrCs",
-   "views": 46585,
+   "views": 47933,
    "src": "bm",
    "topics": [],
    "hook": "Bhog ki ichchha chhoote toh *kya badle?"
@@ -52,7 +56,7 @@
    "published": "2026-12-21T03:32:50+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/9bjRvZ37CbM",
-   "views": 40873,
+   "views": 43124,
    "src": "bm",
    "topics": [
     "karma"
@@ -65,7 +69,7 @@
    "published": "2026-12-20T14:35:17+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/NUEWB38h2FE",
-   "views": 85036,
+   "views": 86504,
    "src": "bm",
    "topics": [],
    "hook": "Ameer banne ki *keemat kya hai?"
@@ -76,7 +80,7 @@
    "published": "2026-12-20T14:02:49+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=9ARF5TwxzNE",
-   "views": 271922,
+   "views": 276058,
    "src": "bm",
    "topics": [],
    "hook": "Ekantik Vartalaap *1474"
@@ -87,7 +91,7 @@
    "published": "2026-12-20T11:24:33+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=cVRGCVqda3o",
-   "views": 112286,
+   "views": 112920,
    "src": "bm",
    "topics": [
     "mind"
@@ -100,7 +104,7 @@
    "published": "2026-12-20T11:08:52+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/dGMyArbap5Y",
-   "views": 85502,
+   "views": 86281,
    "src": "bm",
    "topics": [
     "karma"
@@ -113,7 +117,7 @@
    "published": "2026-12-20T04:27:25+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=-yAXnsUTaqI",
-   "views": 80877,
+   "views": 81085,
    "src": "bm",
    "topics": [
     "bhakti"
@@ -126,7 +130,7 @@
    "published": "2026-12-19T14:13:14+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=Gooqh9wI6Bo",
-   "views": 391523,
+   "views": 392546,
    "src": "bm",
    "topics": [],
    "hook": "Ekantik Vartalaap *1473"
@@ -137,7 +141,7 @@
    "published": "2026-12-19T10:15:16+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/cE-rNG4CYbw",
-   "views": 85900,
+   "views": 86263,
    "src": "bm",
    "topics": [
     "bhakti"
@@ -150,7 +154,7 @@
    "published": "2026-12-19T05:19:57+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=kPKN2F_1Me8",
-   "views": 86749,
+   "views": 86869,
    "src": "bm",
    "topics": [
     "karma"
@@ -163,7 +167,7 @@
    "published": "2026-12-19T04:09:40+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/KAqcb2kZgdk",
-   "views": 92326,
+   "views": 92499,
    "src": "bm",
    "topics": [
     "bhakti"
@@ -176,7 +180,7 @@
    "published": "2026-12-18T13:37:06+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=dMJivbRhHW0",
-   "views": 369714,
+   "views": 370037,
    "src": "bm",
    "topics": [],
    "hook": "Ekantik Vartalaap *1472"
@@ -187,7 +191,7 @@
    "published": "2026-12-18T11:17:40+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/cGPMwKBob14",
-   "views": 361456,
+   "views": 362036,
    "src": "bm",
    "topics": [],
    "hook": "Billi raasta kaate toh *rukna chahiye?"
@@ -198,7 +202,7 @@
    "published": "2026-12-18T09:43:00+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/tH6O9bceA14",
-   "views": 84600,
+   "views": 84752,
    "src": "bm",
    "topics": [],
    "hook": "Gossip ki *keemat kya hai?"
@@ -209,7 +213,7 @@
    "published": "2026-12-18T04:45:54+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=0YzNXV5WzeI",
-   "views": 136907,
+   "views": 137040,
    "src": "bm",
    "topics": [],
    "hook": "Pooja ke bina bhi *sadhana?"
@@ -220,7 +224,7 @@
    "published": "2026-12-17T23:34:45+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=rtCn27vzo6Y",
-   "views": 1087817,
+   "views": 1088513,
    "src": "bm",
    "topics": [
     "love",
@@ -234,7 +238,7 @@
    "published": "2026-12-17T14:04:52+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=ObTVkxSWqJg",
-   "views": 407223,
+   "views": 407548,
    "src": "bm",
    "topics": [],
    "hook": "Ekantik Vartalaap *1471"
@@ -245,7 +249,7 @@
    "published": "2026-12-17T12:46:02+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/ZTpNpZe4LIs",
-   "views": 97663,
+   "views": 97867,
    "src": "bm",
    "topics": [
     "bhakti"
@@ -258,7 +262,7 @@
    "published": "2026-12-17T11:38:52+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=EMkHi87a8BQ",
-   "views": 109350,
+   "views": 109397,
    "src": "bm",
    "topics": [
     "bhakti"
@@ -271,7 +275,7 @@
    "published": "2026-12-17T10:45:56+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/UM_L6XGrGN8",
-   "views": 145929,
+   "views": 146204,
    "src": "bm",
    "topics": [
     "karma"
@@ -284,7 +288,7 @@
    "published": "2026-12-17T04:53:56+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=quNo5FmwTxs",
-   "views": 81000,
+   "views": 81058,
    "src": "bm",
    "topics": [],
    "hook": "Dil ko *bharosa kahaan mile?"
@@ -295,7 +299,7 @@
    "published": "2026-12-16T14:45:12+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/SvOmi6lb3zw",
-   "views": 119106,
+   "views": 119208,
    "src": "bm",
    "topics": [],
    "hook": "Mushkil se bhaagne ke bajaay *kya karein?"
@@ -306,7 +310,7 @@
    "published": "2026-12-16T14:01:14+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=lKC2Xlct-m4",
-   "views": 795807,
+   "views": 796416,
    "src": "bm",
    "topics": [],
    "hook": "Yamuna Vihar Kunj *Darshan"
@@ -317,7 +321,7 @@
    "published": "2026-12-16T10:54:20+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=LM5ebngzZrY",
-   "views": 98539,
+   "views": 98630,
    "src": "bm",
    "topics": [
     "naam"
@@ -330,7 +334,7 @@
    "published": "2026-12-16T10:31:35+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/GATpxBiVwWY",
-   "views": 129226,
+   "views": 129311,
    "src": "bm",
    "topics": [
     "mind"
@@ -343,7 +347,7 @@
    "published": "2026-12-16T05:30:31+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/f-RsW-jVDCk",
-   "views": 318722,
+   "views": 318885,
    "src": "bm",
    "topics": [
     "youth"
@@ -369,7 +373,7 @@
    "published": "2026-12-15T15:15:16+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/vMrKDGsCtuw",
-   "views": 147752,
+   "views": 147903,
    "src": "bm",
    "topics": [
     "bhakti"
@@ -382,7 +386,7 @@
    "published": "2026-12-15T10:25:01+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/USvWFm-jnWQ",
-   "views": 174738,
+   "views": 174970,
    "src": "bm",
    "topics": [
     "naam",
