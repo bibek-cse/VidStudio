@@ -1,5 +1,5 @@
 // App shell cache-first; videos.json network-first so the feed stays fresh.
-const CACHE = "radhe-vani-reels-v1";
+const CACHE = "radhe-vani-reels-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "evening.mp3", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
