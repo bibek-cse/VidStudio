@@ -179,6 +179,12 @@ def search_videos():
     return out
 
 
+def _safe_fetch(ch):
+    try: return fetch(ch)
+    except Exception as exc:  # keep going if one feed fails
+        print(f"feed failed for {ch['handle']}: {exc}", file=sys.stderr); return None
+
+
 def main():
     try:
         with open(OUT, encoding="utf-8") as f:
@@ -192,16 +198,15 @@ def main():
     except (FileNotFoundError, json.JSONDecodeError):
         overrides = {}
 
+    from concurrent.futures import ThreadPoolExecutor
     ok = 0
-    for ch in CHANNELS:
-        try:
-            for v in fetch(ch):
-                old = known.get(v["id"], {})
-                old.update(v)
-                known[v["id"]] = old
-            ok += 1
-        except Exception as exc:  # keep going if one feed fails
-            print(f"feed failed for {ch['handle']}: {exc}", file=sys.stderr)
+    with ThreadPoolExecutor(max_workers=len(CHANNELS)) as pool:
+        results = list(pool.map(lambda ch: (ch, _safe_fetch(ch)), CHANNELS))
+    for ch, vids in results:
+        if vids is None: continue
+        ok += 1
+        for v in vids:
+            old = known.get(v["id"], {}); old.update(v); known[v["id"]] = old
 
     try:
         for v in search_videos():
@@ -222,9 +227,12 @@ def main():
         "videos": videos,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
-    print(f"{ok}/{len(CHANNELS)} feeds ok, {len(videos)} videos saved")
+    if videos == data.get("videos") and out["channels"] == data.get("channels"):
+        print(f"{ok}/{len(CHANNELS)} feeds ok, no changes")       # don't rewrite: avoids an empty commit + site rebuild
+    else:
+        with open(OUT, "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=1)
+        print(f"{ok}/{len(CHANNELS)} feeds ok, {len(videos)} videos saved")
     if ok == 0:
         sys.exit(1)
 

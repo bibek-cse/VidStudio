@@ -1,19 +1,11 @@
-"""Radhe Vani — modern Jaspal-style Short maker.
+"""Radhe Vani look: fonts, drawn scenes, headline/caption/chip/footer layers and frame composition.
 
-Design: blurred colour backdrop of the current shot, rounded glowing 4:3 footage card,
-headline with a yellow highlighter on the key phrase, word-by-word Hinglish captions
-on the lower-middle of the footage, progress bar, topic chip and a follow end card.
-Cuts every ~2.4 s; Radhe Vani's own instrumental underneath.
-
-  python tools/make_short.py --script phone_bachpan          # one script from data/scripts.json
-  python tools/make_short.py --all                          # every script
-  python tools/make_short.py --script phone_bachpan --still 1,8,23
-  python tools/make_short.py --clip clip.mp4 --head "Phone ya\\n*bachpan?" --srt cap.srt [--start S --dur D --credit @x]
-
---clip is only for footage you have the right to use (your own recording or written permission).
-In captions, |*word starts a yellow line and |~word an italic line; *word in a headline starts the highlight.
+Layout (720x1280): blurred colour backdrop of the current shot, rounded glowing 4:3 footage card,
+headline with a yellow highlighter above it, word-by-word Hinglish captions on the lower-middle of
+the footage, progress bar, topic chip and a "Follow @12bibekdas" end card. Rendering lives in render.py.
 """
-import json, math, os, random, subprocess, sys
+import math, os, random
+from functools import lru_cache
 import numpy as np
 import cairocffi as cairo
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -28,6 +20,7 @@ MUSIC = os.path.join(REPO, "evening.mp3")
 FONTS = os.path.join(TOOLS, "fonts")
 SHOT, CUE, END = 2.4, 3.0, 2.2        # cut length, caption length, end card length
 
+@lru_cache(maxsize=None)
 def font(name, size, var=None):
     f = ImageFont.truetype(os.path.join(FONTS, name), size)
     if var: f.set_variation_by_name(var)
@@ -199,7 +192,8 @@ def card_shade():
     return layer
 SHADE = card_shade()
 
-def text_w(f, s): return ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(s, font=f)
+_MEASURE = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+def text_w(f, s): return _MEASURE.textlength(s, font=f)
 
 def headline_layer(head, k, style="box"):
     """Headline lines centred above the card; key phrase gets a yellow highlighter that wipes in (k: 0..1)."""
@@ -257,8 +251,8 @@ def draw_caption(fr, txt, ct, dur, y_center, mode="word"):
     for st, ws in lines:
         f = CAP_ITAL(52) if st == "i" else CAP_BOLD(50)
         rows.append((st, ws, f, idx)); idx += len(ws)
-    lh = 62; y = y_center - lh * len(rows) / 2
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+    lh = 62; top = int(y_center - lh * len(rows) / 2) - 20; bh = lh * len(rows) + 50
+    layer = Image.new("RGBA", (W, bh), (0, 0, 0, 0)); d = ImageDraw.Draw(layer); y = 20   # draw only the caption band
     for st, ws, f, i0 in rows:
         x = W / 2 - text_w(f, " ".join(ws)) / 2
         for j, w_ in enumerate(ws):
@@ -271,15 +265,16 @@ def draw_caption(fr, txt, ct, dur, y_center, mode="word"):
                 d.text((x, y + dy), w_, font=f, fill=col + (a,), stroke_width=4, stroke_fill=(0, 0, 0, a))
             x += text_w(f, w_ + " ")
         y += lh
-    sh = layer.split()[3].filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * .5))
-    fr.paste((0, 0, 0, 255), (0, 4), sh)
-    fr.alpha_composite(layer)
+    alpha = layer.split()[3]
+    sh = alpha.resize((W // 4, bh // 4)).filter(ImageFilter.GaussianBlur(2)).resize((W, bh)).point(lambda v: v >> 1)
+    fr.paste((0, 0, 0, 255), (0, top + 4, W, top + 4 + bh), sh)
+    fr.alpha_composite(layer, (0, top))
 
 # ---------------------------------------------------------------- frame assembly
 def compose(panel_rgb, t, dur, head_cache, chip, footer, caption):
-    small = Image.fromarray(panel_rgb).resize((36, 27), Image.BILINEAR)
-    bg = small.resize((W * 2 // 3, H * 2 // 3), Image.BILINEAR).filter(ImageFilter.GaussianBlur(10)).resize((W, H), Image.BILINEAR)
-    bg = Image.blend(bg, Image.new("RGB", (W, H)), .5).convert("RGBA")
+    # backdrop: blur + darken at 90x160, then upscale (cheap, and smooth after upscaling)
+    tiny = Image.fromarray(panel_rgb).resize((48, 36), Image.BILINEAR).resize((90, 160), Image.BILINEAR).filter(ImageFilter.GaussianBlur(4))
+    bg = Image.fromarray((np.asarray(tiny) >> 1).astype(np.uint8)).resize((W, H), Image.BICUBIC).convert("RGBA")
     bg.alpha_composite(SHADOW)
     card = Image.fromarray(panel_rgb).resize((CW, CH), Image.BILINEAR)
     bg.paste(card, (CX, CY), CARD_MASK); bg.alpha_composite(SHADE); bg.alpha_composite(BORDER)
@@ -299,88 +294,3 @@ def compose(panel_rgb, t, dur, head_cache, chip, footer, caption):
         od.text((W / 2, y + 100), "Follow  @12bibekdas", font=SEMI(30), fill=(255, 255, 255, int(255 * a)), anchor="ma")
         bg.alpha_composite(ov)
     return bg.convert("RGB")
-
-def encoder(out, dur, audio_args, afilter):
-    return subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        *audio_args, "-filter_complex", afilter, "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.2f}", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-
-def finish(p, tmp, out):
-    p.stdin.close()
-    if p.wait() == 0: os.replace(tmp, out); print("ok", out); return True
-    return False
-
-# ---------------------------------------------------------------- original Shorts from data/scripts.json
-def load_scripts():
-    with open(os.path.join(REPO, "data", "scripts.json"), encoding="utf-8") as f: return json.load(f)
-
-def render_script(sc, out_dir, still=None):
-    cues = sc["cues"]; dur = len(cues) * CUE + END
-    heads = [headline_layer(sc["head"], i / 10) for i in range(11)]
-    chip, footer = chip_layer(sc.get("topic")), footer_layer()
-    def frame(t):
-        si = int(t // SHOT); panel = scene_image(sc["shots"][si % len(sc["shots"])], t - si * SHOT, 11 + si)
-        if t - si * SHOT < .1: panel = (panel * .55).astype(np.uint8)
-        ci = int(t // CUE); cap = (cues[ci], t - ci * CUE, CUE) if ci < len(cues) else None
-        return compose(panel, t, dur, heads, chip, footer, cap)
-    if still:
-        for s in still: frame(s).save(os.path.join(out_dir, f"still_{sc['id']}_{s:g}.jpg"), quality=90)
-        return None
-    out = os.path.join(out_dir, sc["id"] + ".mp4"); tmp = out[:-4] + ".tmp.mp4"
-    p = encoder(tmp, dur, ["-stream_loop", "-1", "-i", MUSIC],
-                f"[1:a]atrim=0:{dur},afade=t=in:d=0.6,afade=t=out:st={dur - 1.5}:d=1.5,volume=0.9[a]")
-    for i in range(int(dur * FPS)): p.stdin.write(frame(i / FPS).tobytes())
-    return out if finish(p, tmp, out) else None
-
-# ---------------------------------------------------------------- real clip mode (footage you have the right to use)
-def parse_srt(path, start, dur):
-    def ts(x):
-        h, m, r = x.strip().split(":"); s_, ms = r.replace(".", ",").split(","); return int(h) * 3600 + int(m) * 60 + int(s_) + int(ms) / 1000
-    cues = []
-    for block in open(path, encoding="utf-8-sig").read().strip().split("\n\n"):
-        ls = [l for l in block.strip().splitlines() if l.strip()]
-        tl = next((l for l in ls if "-->" in l), None)
-        if not tl: continue
-        a, b = [ts(x) - start for x in tl.split("-->")]
-        txt = " ".join(ls[ls.index(tl) + 1:])
-        if "|" not in txt and ("*" in txt or "~" in txt):
-            parts = []
-            for w_ in txt.split():
-                if w_[0] in "*~" or not parts: parts.append(w_)
-                else: parts[-1] += " " + w_
-            txt = "|".join(parts)
-        if b > 0 and a < dur: cues.append((max(0, a), min(dur, b), txt))
-    return cues
-
-def render_clip(clip, head, srt, start, dur, credit, name, out_dir, topic=None):
-    pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip], capture_output=True, text=True)
-    dur = min(dur or 60, float(pr.stdout) - start, 60)
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(dur), "-i", clip,
-        "-vf", f"scale={PW}:{PH}:force_original_aspect_ratio=increase,crop={PW}:{PH},fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-        stdout=subprocess.PIPE)
-    cues = parse_srt(srt, start, dur) if srt else []
-    heads = [headline_layer(head, i / 10) for i in range(11)]
-    chip, footer = chip_layer(topic), footer_layer(credit)
-    total = dur + END; out = os.path.join(out_dir, name + ".mp4"); tmp = out[:-4] + ".tmp.mp4"
-    p = encoder(tmp, total, ["-ss", str(start), "-t", str(dur), "-i", clip, "-stream_loop", "-1", "-i", MUSIC],
-        f"[2:a]atrim=0:{total},volume=0.12,afade=t=in:d=1,afade=t=out:st={total - 1.5}:d=1.5[m];[1:a]apad[v];[v][m]amix=inputs=2:duration=longest:normalize=0,atrim=0:{total}[a]")
-    n, last = 0, np.zeros((PH, PW, 3), np.uint8)
-    while n < int(total * FPS):
-        raw = dec.stdout.read(PW * PH * 3) if n < int(dur * FPS) else b""
-        if len(raw) == PW * PH * 3: last = np.frombuffer(raw, np.uint8).reshape(PH, PW, 3)
-        t = n / FPS; n += 1
-        cap = next(((c, t - a, b - a) for a, b, c in cues if a <= t < b), None)
-        p.stdin.write(compose(last, t, total, heads, chip, footer, cap).tobytes())
-    dec.wait(); return out if finish(p, tmp, out) else None
-
-if __name__ == "__main__":
-    a = sys.argv[1:]; opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
-    out_dir = opt("--out", os.path.join(TOOLS, "out")); os.makedirs(out_dir, exist_ok=True)
-    if "--clip" in a:
-        render_clip(opt("--clip"), opt("--head", "Radhe *Radhe").replace("\\n", "\n"), opt("--srt"), float(opt("--start", 0)),
-                    float(opt("--dur")) if opt("--dur") else None, opt("--credit"), opt("--name", "clip_short"), out_dir, opt("--topic"))
-        sys.exit()
-    scripts = {s["id"]: s for s in load_scripts()}
-    ids = list(scripts) if "--all" in a else [opt("--script", next(iter(scripts)))]
-    still = [float(x) for x in opt("--still").split(",")] if "--still" in a else None
-    for i in ids: render_script(scripts[i], out_dir, still)
