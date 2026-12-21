@@ -110,7 +110,8 @@ function drawCaption(cue, t, box) {
   const lines = wrap(words, font, (box ? box.w : W) - 70), lh = size * 1.22;
   const dur = cue.end - cue.start, ct = t - cue.start, n = words.length;
   const per = mode === "word" ? Math.max(0.001, dur / Math.max(1,n)) : 0;
-  const active = mode === "word" ? Math.min(n - 1, Math.floor(ct / Math.max(per, 1e-3))) : -1;
+  const onset = i => cue.words?.length === n ? Math.max(0,cue.words[i].start-cue.start) : i*per;
+  const active = mode === "word" ? Math.max(0,words.reduce((a,w,i)=>ct>=onset(i)?i:a,0)) : -1;
   const fadeOut = Math.min(1, (dur - ct) / 0.15);
   // lower-middle: of the full frame, or of the card in Card layout
   const yc = box ? box.y + box.h * Math.min(0.9, num("pos") / 100 + 0.1) : (num("pos") / 100) * H;
@@ -120,7 +121,7 @@ function drawCaption(cue, t, box) {
     const plain = ln.map(w => w.replace(/^\*/, ""));
     let x = (W - ctx.measureText(plain.join(" ")).width) / 2;
     ln.forEach((w, j) => {
-      const i = idx + j, k = mode === "word" ? Math.min(1, (ct - i * per) / 0.12) : Math.min(1, ct / 0.12);
+      const i = idx + j, k = mode === "word" ? Math.min(1, (ct - onset(i)) / 0.12) : Math.min(1, ct / 0.12);
       const word = plain[j];
       if (k > 0) {
         ctx.save(); ctx.globalAlpha = k * fadeOut;
@@ -251,7 +252,7 @@ $("#transcribe").onclick = async () => {
 
 function group(words, n) {
   const cues = []; let cur = [];
-  const flush = () => { if (cur.length) cues.push({ start: cur[0].start, end: cur.at(-1).end, text: cur.map(w => w.text).join(" ") }); cur = []; };
+  const flush = () => { if (cur.length) cues.push({ start: cur[0].start, end: cur.at(-1).end, text: cur.map(w => w.text).join(" "), words: cur.map(w=>({...w})) }); cur = []; };
   words.forEach((w, i) => {
     const gap = cur.length ? w.start - cur.at(-1).end : 0;
     if (cur.length && (cur.length >= n || gap > 0.6 || w.end - cur[0].start > 2.4)) flush();
@@ -282,8 +283,8 @@ function renderCues() {
       <input type="number" step="0.1" value="${c.end.toFixed(1)}" aria-label="End"><input type="text" aria-label="Caption">
       <button aria-label="Delete">✕</button>`;
     const [a, b, t] = row.querySelectorAll("input"); t.value = c.text;
-    a.oninput = () => { c.start = +a.value; draw(); }; b.oninput = () => { c.end = +b.value; draw(); };
-    t.oninput = () => { c.text = t.value; draw(); };
+    a.oninput = () => { c.start = +a.value; delete c.words; draw(); }; b.oninput = () => { c.end = +b.value; delete c.words; draw(); };
+    t.oninput = () => { c.text = t.value; delete c.words; draw(); };
     t.onfocus = () => { video.currentTime = c.start + 0.01; };
     row.querySelector("button").onclick = () => { S.cues.splice(i, 1); renderCues(); draw(); };
     box.append(row);
@@ -315,8 +316,11 @@ $("#export").onclick = async () => {
   const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
     .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   if (!mime) return alert("This browser cannot record video. Try Chrome, Edge or Safari 17+.");
+  if (!S.loaded || trimEnd() <= trimStart()) return alert("Choose a valid video and trim range.");
+  const scale = num("resolution") / 720;
+  canvas.width = W * scale; canvas.height = H * scale; ctx.setTransform(scale,0,0,scale,0,0); draw();
   const stream = canvas.captureStream(30); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 160_000 });
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: scale > 1 ? 10_000_000 : 6_000_000, audioBitsPerSecond: 160_000 });
   const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   const done = new Promise(r => rec.onstop = r);
   const t0 = trimStart(), t1 = trimEnd(), bar = $("#exportProgress");
@@ -332,7 +336,7 @@ $("#export").onclick = async () => {
     tick();
   });
   video.pause(); rec.stop(); await done;
-  S.exporting = false; $("#export").disabled = false;
+  S.exporting = false; $("#export").disabled = false; stream.getVideoTracks().forEach(t=>t.stop()); canvas.width=W; canvas.height=H; draw();
   const ext = mime.includes("mp4") ? "mp4" : "webm";
   const blob = new Blob(chunks, { type: mime.split(";")[0] });
   const link = $("#download"); link.href = URL.createObjectURL(blob); link.download = `${S.name}_shortsstudio.${ext}`;
@@ -346,3 +350,25 @@ addEventListener("online", net); addEventListener("offline", net); net();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 document.fonts?.load(FONT_CAP(54)).then(() => draw());
 draw();
+
+$("#reference").onchange = async e => {
+ const file=e.target.files[0]; if(!file)return;
+ const status=$("#refStatus"), v=document.createElement("video"), url=URL.createObjectURL(file);
+ v.muted=true; v.preload="auto"; v.src=url;
+ try {
+ await new Promise((resolve,reject)=>{v.onloadeddata=resolve;v.onerror=()=>reject(new Error("Unsupported video"));});
+ if(!Number.isFinite(v.duration)||v.duration<=0)throw new Error("Invalid duration");
+ const c=document.createElement("canvas");c.width=64;c.height=96;const x=c.getContext("2d",{willReadFrequently:true});
+ let previous=null,cuts=0,brightness=0, motion=0,count=0;const step=Math.max(.5,v.duration/120);
+ for(let t=0;t<v.duration;t+=step){
+ if(Math.abs(v.currentTime-t)>.001)await new Promise((resolve,reject)=>{v.onseeked=resolve;v.onerror=reject;v.currentTime=t;});
+ x.drawImage(v,0,0,64,96);const d=x.getImageData(0,0,64,96).data;let sum=0,delta=0;
+ for(let i=0;i<d.length;i+=4){sum+=(d[i]+d[i+1]+d[i+2])/3;if(previous)delta+=(Math.abs(d[i]-previous[i])+Math.abs(d[i+1]-previous[i+1])+Math.abs(d[i+2]-previous[i+2]))/3;}
+ brightness+=sum/(d.length/4);if(previous){const change=delta/(d.length/4);motion+=change;if(change>45)cuts++;}previous=d;count++;status.textContent="Analysing reference locally: "+Math.round(t/v.duration*100)+"%";
+ }
+ S.reference={duration:v.duration,width:v.videoWidth,height:v.videoHeight,brightness:Math.round(brightness/count),estimatedCuts:cuts,meanFrameChange:Math.round(motion/Math.max(1,count-1)),sampleInterval:step};
+ status.textContent=JSON.stringify(S.reference,null,2);$("#applyReference").disabled=false;
+ }catch(err){status.textContent="Analysis failed: "+err.message;}finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url);}
+};
+$("#applyReference").onclick=()=>{if(!S.reference)return;$("#layout").value=S.reference.height>S.reference.width?"fill":"card";$("#zoom").value=S.reference.meanFrameChange>20?3:7;$("#grade").value=S.reference.brightness<90?"none":"cinema";draw();};
+$("#projectSave").onclick=()=>{const settings={};for(const id of ["layout","headline","credit","mark","style","wpc","size","pos","accent","zoom","grade","trimStart","trimEnd","musicVol","voiceVol","resolution"])settings[id]=val(id);save(new Blob([JSON.stringify({version:1,settings,cues:S.cues,reference:S.reference},null,2)],{type:"application/json"}),"shortsstudio-project.json");};
