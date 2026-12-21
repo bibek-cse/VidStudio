@@ -1,6 +1,6 @@
 // Offline support: app files cache-first; the AI library and fonts are cached after first use.
 // (Whisper model files are cached separately by transformers.js in the browser cache.)
-const CACHE = "shortsstudio-v6";
+const CACHE = "shortsstudio-v7";
 const SHELL = ["./", "index.html", "style.css", "app.js", "worker.js", "translit.js", "evening.mp3", "manifest.json",
   "logo.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "fonts/Montserrat.ttf", "fonts/Inter-ExtraBold.otf", "fonts/Lora-Italic.ttf"];
 const RUNTIME = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
