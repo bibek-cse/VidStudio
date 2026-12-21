@@ -28,5 +28,15 @@ data/videos.json  data/hooks.json
 scripts/fetch_feeds.py  .github/workflows/update.yml
 ```
 
+## Making Shorts (tools/make_short.py)
+Jaspal-style template: black 9:16 canvas, yellow-keyword headline, kinetic Hinglish captions on the lower-middle of the video, instrumental underneath.
+```
+pip install pillow numpy cairocffi        # needs ffmpeg
+python tools/make_short.py                # 3 original text reels -> tools/out/
+python tools/make_short.py --clip clip.mp4 --head "Phone ya\n*bachpan?" --srt captions.srt --start 10 --dur 30
+```
+Use `--clip` only with footage you have the right to use (your own recording, or written permission).
+In captions, `*word` starts a yellow line and `~word` starts an italic line.
+
 ## Rights
 Independent fan page, not official. Videos are not downloaded or re-hosted; they stream from YouTube with credit to Bhajan Marg, who keep all rights.
