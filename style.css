@@ -61,10 +61,11 @@ dialog::backdrop{background:#050409eb}
 #info{width:min(94%,560px);padding:34px}
 #info a,.details a{color:var(--gold)}
 #reading{height:min(100dvh,830px);width:min(100vw,52dvh,460px);min-width:min(325px,100vw);text-align:center}
-.still{height:51%;background:linear-gradient(transparent 62%,#14111e),url(lotus.webp) center top/cover}
-.script{position:absolute;top:45%;width:100%;padding:0 6%}
-.script h2{font-size:clamp(22px,4dvh,36px);line-height:1.3;margin:14px auto}
-.script p{font-size:clamp(15px,2.4dvh,21px);margin:8px auto}
+.still{position:absolute;inset:0;background:linear-gradient(to bottom,#09061208 37%,#060512af 59%,#060512db 77%,#060512 96%),url(lotus.webp) center 20%/cover no-repeat}
+.script{position:absolute;top:65%;transform:translateY(-50%);width:100%;text-align:center;padding:0 9% 0 5%;text-shadow:0 2px 5px black,1px 1px 2px black}
+.script .label{position:absolute;bottom:calc(100% + 9px);left:0;right:0;font-size:10px;letter-spacing:1.4px}
+.script h2{font:italic 900 clamp(20px,min(6.2vw,3.6dvh),31px)/1.16 Arial,"Noto Sans Devanagari",sans-serif;text-transform:uppercase;text-wrap:balance;margin:0 auto}
+.script p{font-weight:bold;font-size:clamp(14px,2.35dvh,20px);margin:6px auto;line-height:1.18;text-wrap:balance}
 .controls{position:absolute;bottom:2%;width:100%;padding:0 5%}
 .controls .line{gap:6px;margin:4px 0 12px;font-size:14px}
 .controls small{font-size:11px}
@@ -108,8 +109,8 @@ h3{margin:0 0 6px;max-height:3em;overflow:auto}
 }
 @media(max-height:570px){
  #reading{height:650px;max-height:100dvh;overflow:auto}
- .still{height:280px}.script,.controls{position:static}
- .script{min-height:150px}.reel{flex-direction:row;padding:45px 10px 5px}
+ .still{height:650px}.script{top:405px}.controls{top:510px;bottom:auto}
+ .script{min-height:0}.reel{flex-direction:row;padding:45px 10px 5px}
  .frame,.frame.short{width:50%;height:80dvh}.details{max-height:78dvh}
 }
 @media(max-width:450px){.bar:has(#installBtn:not([hidden])) nav{display:none}.bar{justify-content:space-between}.subscribe{margin-left:0}.brand{white-space:nowrap}}
@@ -146,3 +147,9 @@ h3{margin:0 0 6px;max-height:3em;overflow:auto}
  #featureCredit{order:3;margin:0}
  #featureEdit{order:4}
 }
+.poster{aspect-ratio:4/5;isolation:isolate}
+.poster b,.poster i{bottom:auto;top:9px;z-index:2}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 36%,#080611b8 62%,#080611ee 100%)}
+.poster strong{position:absolute;z-index:1;top:72%;transform:translateY(-50%);width:100%;margin:0;padding:0 6%;text-align:center;text-wrap:balance;color:white;font:italic 900 clamp(14px,1.55vw,21px)/1.12 Arial,sans-serif;text-transform:uppercase;text-shadow:0 2px 4px black;overflow-wrap:anywhere;-webkit-line-clamp:4}
+.poster strong mark{color:#ffda52}
+.open{margin-bottom:8px}

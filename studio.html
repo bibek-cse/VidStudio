@@ -59,10 +59,10 @@ canvas{max-width:100%;width:min(100%,39vh);height:auto;background:black;border-r
 <small>Choose a 1–60 second excerpt. Tap the speaker’s face in the source frame, then adjust the crop. Framing stays fixed during this cut.</small>
 </fieldset>
 <fieldset id="words"><h2>03 &nbsp; Presentation</h2>
-<label>Shorts layout <select id="layout"><option value="focus">Spotlight · dark gradient</option><option value="lesson">Headline + speaker</option><option value="portrait">Full-screen speaker</option></select></label>
-<label id="headline">Editorial hook · separate from speech<input id="hook" maxlength="54" placeholder="Man ko *shaant kaise karein?"></label>
+<label>Shorts layout <select id="layout"><option value="portrait">Full screen · lower captions</option><option value="lesson">Headline + lower captions</option></select></label>
+<label id="headline" hidden>Editorial hook · separate from speech<input id="hook" maxlength="54" placeholder="Man ko *shaant kaise karein?"></label>
 <label>Caption style <select id="style"><option value="bold" selected>Bold italic · CAPS</option><option value="phrase">Key phrase</option><option value="karaoke">Word by word</option></select></label>
-<label>Dark shading<input type="range" id="dark" min="0" max="100" value="82"></label><label>Caption height<input id="level" type="range" min="55" max="70" value="62"></label>
+<label>Dark shading<input type="range" id="dark" min="0" max="100" value="82"></label><label>Caption position on video <output id="heightReadout">66%</output><input id="level" type="range" min="56" max="68" value="66"></label>
 <small>Keep the face clear. Start with one question and cut after the complete answer. Highlight a keyword with *.</small>
 <h2>04 &nbsp; On-screen captions</h2>
 <label>Seconds from the cut start, then spoken Hinglish. One phrase per line. Use * before a word for emphasis.</label>

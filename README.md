@@ -32,7 +32,7 @@ Export runs in real time in the foreground. Download the 720 × 1280 MP4 or WebM
 
 ### Presentation presets
 
-Spotlight is the default for every new video. It uses a full-height crop with adjustable dark shading, a separate headline and bold italic white and yellow captions. Use Headline + speaker for a wider crop and a separate question above it. Full-screen speaker uses the entire 9:16 frame. The hook is editorial text and stays out of the speech SRT. For captions choose Key phrase, Bold italic CAPS or Word by word. A leading asterisk selects emphasis in the first two styles. Caption height is adjustable to keep the speaker's mouth visible.
+The default full-screen preset places outlined captions over the picture at 66% of its height. Move them from 56% to 68% to keep the speaker visible. A dark gradient follows the caption position. The alternate headline layout calculates the position from the actual footage area so both lines stay on the picture. The hook is editorial text and stays out of the speech SRT. For captions choose Key phrase, Bold italic CAPS or Word by word. A leading asterisk selects emphasis in the first two styles. Caption height is adjustable to keep the speaker's mouth visible.
 
 Split into phrases breaks longer cues into small groups, usually two to four words. It estimates internal timing from word counts and retains cue boundaries and gaps. Check every split against the spoken delivery before downloading. No third-party logo or recording is bundled.
 

@@ -89,8 +89,7 @@ function render(){
  list.sort((a,b)=>sort==='popular'?b.views-a.views:(sort==='latest'?-1:1)*String(a.published).localeCompare(String(b.published)));
  $('#topics').innerHTML=Object.entries({'':'सभी विषय',...topics}).map(([key,label])=>`<button data-topic="${key}" aria-pressed="${key===topic}">${label}</button>`).join('');
  $('#grid').innerHTML=list.map((v,i)=>`<article><button class="open" data-i="${i}">
- <span class="poster"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><b>${v.short?'Shorts':'Video'}</b><i>▶</i></span>
- <strong>${hookHTML(v)}</strong></button>
+ <span class="poster"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><b>${v.short?'Shorts':'Video'}</b><i>▶</i><strong>${hookHTML(v)}</strong></span></button>
  <div class="by">${source(v)}</div><a class="cut" href="studio.html?v=${v.id}">✂ Select clip</a><small>${views(v)} · ${esc((v.published||'').slice(0,10))}</small></article>`).join('');
  $('#grid').querySelectorAll('img').forEach(img=>img.onerror=()=>img.hidden=true);
  $('#status').textContent=list.length?'':all.length?'इस फ़िल्टर में कोई वीडियो नहीं मिला।':'वीडियो उपलब्ध नहीं हैं। कृपया फिर कोशिश करें।';
