@@ -6,7 +6,8 @@ import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transfo
 env.allowLocalModels = true;
 env.localModelPath = new URL("./models/", self.location.href).href;
 env.allowRemoteModels = true;
-env.useBrowserCache = true;
+// The service worker owns the version-independent model cache.
+env.useBrowserCache = false;
 
 let asr = null, loaded = "";
 

@@ -60,6 +60,9 @@ const mediaPath="icons/preview.mp4";
 function openPage(id){
   const page=byId(id),main=page.closest("main");
   if(S.exporting)return;
+  if(main.id==="editor")for(const frame of [$("#sourceEmbed"),$("#refEmbed")]){
+    if(!frame.hidden&&frame.closest(".page")!==page){frame.hidden=true;frame.removeAttribute("src")}
+  }
   main.querySelectorAll(".page").forEach(p=>p.hidden=p!==page);
   main.querySelectorAll(".rail button").forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===id));
   main.querySelector(".panel").scrollTop=0;
@@ -243,8 +246,6 @@ function loadFile(file,sample=false){
   if(sample){
     applySettings(initial);
     S.cues=["Chase the *sun","Past the *peaks","Above the *trees","Into the *wild"].map((text,i)=>({start:i*2.5,end:(i+1)*2.5,text}));
-  }else if($("#starter").dataset.sample){
-    $("#mark").value=val('mark')||'';
   }
   $("#clipName").textContent=sample?"Sample":file.name;
   $("#starter").textContent=sample?"Try a style on the sample or choose your own video.":"Changes apply to your preview. Use undo to go back.";
@@ -622,8 +623,8 @@ $("#quiet").onclick=async()=>{
 // Model setup and cancellable on-device jobs
 let busy=null,worker,detector;
 const dialog=$("#setupDialog"),bar=$("#progress");
-const visionRoot="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-const detectorFile="https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+const faceScript="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js";
+const faceWeights="https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
 const modelIds=[...$("#model").options].map(o=>o.value).concat("face");
 function progress(el,pct,text){
  el.hidden=false;el.querySelector("i").style.width=clamp(pct*100,0,100)+"%";el.querySelector("span").textContent=text
@@ -653,7 +654,7 @@ function check(job){if(job.signal.aborted)throw Error("Cancelled.")}
 function speech(job,model,audio){
  return new Promise((resolve,reject)=>{
   job.reject=reject;
-  if(!worker)worker=new Worker("worker.js?v=11",{type:"module"});
+  if(!worker)worker=new Worker("worker.js?v=11.1",{type:"module"});
   worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null;reject(Error("Speech engine unavailable. Connect once to prepare it."))};
   const files={};
   worker.onmessage=({data})=>{
@@ -671,10 +672,24 @@ function speech(job,model,audio){
 async function faceModel(job){
  if(detector)return detector;
  notifyJob("Loading face detector…");
- const {FilesetResolver,FaceDetector}=await import(visionRoot+"/vision_bundle.mjs");
- const files=await FilesetResolver.forVisionTasks(visionRoot+"/wasm");
+ // Use the compact CPU graph even on devices where WebGL is disabled.
+ if(!window.faceapi){
+   await new Promise((resolve,reject)=>{
+    const el=document.createElement("script");el.src=faceScript;el.crossOrigin="anonymous";
+    el.onload=resolve;el.onerror=()=>{el.remove();reject(Error("Connect once to prepare the face detector."))};
+    document.head.append(el)
+   })
+ }
  check(job);
- detector=await FaceDetector.createFromOptions(files,{baseOptions:{modelAssetPath:detectorFile},runningMode:"IMAGE",minDetectionConfidence:.48});
+ const api=window.faceapi;
+ await api.tf.setBackend("cpu");
+ await api.tf.ready?.();
+ await api.nets.tinyFaceDetector.loadFromUri(faceWeights);
+ const options=new api.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.5});
+ detector=async canvas=>{
+   const detections=await api.detectAllFaces(canvas,options);
+   return detections.map(d=>d.box).sort((a,b)=>b.width*b.height-a.width*a.height)[0]
+ };
  return detector
 }
 async function follow(job,start,end){
@@ -690,9 +705,9 @@ async function follow(job,start,end){
    check(job);
    const t=start+(end-start)*(j+.5)/samples;
    await seekFrame(v,t);check(job);x.drawImage(v,0,0,c.width,c.height);
-   const box=model.detect(c).detections.map(d=>d.boundingBox).filter(Boolean).sort((a,b)=>b.width*b.height-a.width*a.height)[0];
+   const box=await model(c);check(job);
    if(box){
-    let cx=(box.originX+box.width/2)/c.width,cy=(box.originY+box.height/2)/c.height;
+    let cx=(box.x+box.width/2)/c.width,cy=(box.y+box.height/2)/c.height;
     const last=faces.at(-1);
     if(last&&Math.abs(last.x-cx)<.22){cx=.58*last.x+.42*cx;cy=.58*last.y+.42*cy}
     faces.push({t,x:clamp(cx,0,1),y:clamp(cy,0,1)})
@@ -707,8 +722,11 @@ async function follow(job,start,end){
 }
 async function runAI(kind,setup=false){
  if(busy||S.exporting)return;
+ if(!setup&&S.sample&&kind!=="face"){
+  progress(bar,0,"This sample has music only. Open a video with speech or edit the sample captions.");return
+ }
  if(!setup&&!selectionOK())return toast("Select a video and a valid trim range.");
- if(setup&&!("serviceWorker" in navigator&&navigator.serviceWorker.controller)){
+ if(setup&&!shellReady){
   $("#modelStatus").textContent="Offline files are not ready. Connect and reopen this page first.";return
  }
  const job=busy=new AbortController();job.kind=kind;job.setup=setup;
@@ -737,7 +755,7 @@ async function runAI(kind,setup=false){
    }
   }
   check(job);
-  if(setup){byId('model').value=kind==="face"?val("model"):kind;notifyJob("Loaded. Checking cached files…");await refreshSetup();notifyJob("Preparation finished. Check the saved files below.")}
+  if(setup){byId('model').value=kind==="face"?val("model"):kind;notifyJob("Loaded. Checking cached files…");const ready=await refreshSetup();notifyJob(ready.has(kind)?"Model files saved. You can close this panel.":"Loaded for this session. Offline storage could not be verified.")}
  }catch(e){
   notifyJob(job.signal.aborted?"Cancelled.":String(e.message||e).slice(0,210))
  }finally{busy=null;lockJob(false)}
@@ -759,14 +777,19 @@ async function refreshSetup(){
    }
  }catch{}
  $("#appState").textContent=shellReady?"Editor and sample saved on this device.":"Editor files are not confirmed yet. Stay online during the first visit.";
- const models=$("#models");models.replaceChildren();
+ const models=$("#models"),ready=new Set();models.replaceChildren();
  for(const [i,id] of modelIds.entries()){
-  const saved=id==="face"?requests.includes(detectorFile)&&requests.some(r=>r.includes("vision_wasm")&&r.endsWith(".wasm")):requests.filter(r=>r.includes("/"+id+"/")&&r.endsWith(".onnx")).length>=2;
+  const saved=id==="face"?
+    requests.includes(faceScript)&&["shard1","weights_manifest.json"].every(name=>requests.some(r=>r.endsWith("tiny_face_detector_model-"+name))):
+    ["encoder_model_quantized.onnx","decoder_model_merged_quantized.onnx","tokenizer.json","config.json"].every(name=>
+      requests.some(r=>r.includes("/"+id+"/")&&r.endsWith("/"+name)));
+  if(saved)ready.add(id);
   const div=make("div","","line"),info=make("div",["Whisper Tiny","Whisper Base","Whisper Small","Face detector"][i]);
-  info.append(make("small",[ "~40 MB","~80 MB","~250 MB","MediaPipe"][i]+(saved?" · Model files saved":"")));
+  info.append(make("small",[ "~40 MB","~80 MB","~250 MB","Tiny Face · CPU"][i]+(saved?" · Model files saved":"")));
   const btn=make("button",saved?"Load":"Prepare");btn.onclick=()=>runAI(id,true);btn.disabled=!!busy;
   div.append(info,btn);models.append(div)
  }
+ return ready
 }
 $("#offline").onclick=$("#setup").onclick=()=>{
  if(busy)return;
@@ -774,11 +797,15 @@ $("#offline").onclick=$("#setup").onclick=()=>{
 };
 addEventListener("online",connection);addEventListener("offline",connection);connection();
 if("serviceWorker" in navigator){
- navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(async()=>{
-  if(!(await caches.keys()).includes("shortsstudio-v11"))return;
-  shellReady=!!(await (await caches.open("shortsstudio-v11")).match(new URL("app.js",location.href)));
-  connection();if(dialog.open)refreshSetup()
- }).catch(()=>{});
+ async function checkShell(){
+   const name="shortsstudio-v111";
+   if(!(await caches.keys()).includes(name))return;
+   const cache=await caches.open(name);
+   shellReady=!!(await cache.match(new URL("app.js",location.href)))&&!!(await cache.match(new URL(mediaPath,location.href)));
+   connection();if(dialog.open&&!busy)refreshSetup()
+ }
+ navigator.serviceWorker.addEventListener("controllerchange",()=>checkShell().catch(()=>{}));
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(checkShell).catch(()=>{});
 }
 
 
@@ -928,7 +955,7 @@ function lockExport(on,cancel){
  cancel.hidden=!on;
 }
 async function capture(surface,audioTrack,begin,tick,stop,signal){
- let stream,rec,raf,timeout,wake;
+ let stream,rec,raf,wake;
  const parts=[],opts=recordSettings(surface.width,!!audioTrack);
  try{
   stream=surface.captureStream(30);
@@ -960,7 +987,7 @@ async function capture(surface,audioTrack,begin,tick,stop,signal){
     navigator.wakeLock?.request("screen").then(w=>{if(signal.aborted||rec.state==="inactive")w.release();else wake=w}).catch(()=>{});
   })
  }finally{
-   cancelAnimationFrame(raf);clearTimeout(timeout);
+   cancelAnimationFrame(raf);
    if(rec?.state==="recording")rec.stop();
    stop();stream?.getVideoTracks().forEach(t=>t.stop());wake?.release().catch(()=>{})
  }
@@ -1091,7 +1118,7 @@ const surface=$("#toon"), g=surface.getContext("2d"), seek=$("#scrub"), play=$("
  }
  function paint(p){
    const time=p*duration,gold=val("storyAccent");
-   if(sceneIndex!==-1&&!scenes.length)$("#sceneNumber").textContent="Empty";
+   if(!scenes.length)$("#sceneNumber").textContent="Empty";
    $("#clock").textContent=fmt(time)+" / "+fmt(duration);
    seek.value=p;
    if(!scenes.length){g.clearRect(0,0,360,640);return}
@@ -1250,6 +1277,7 @@ seek.oninput=()=>{pauseStory();displayStory(+seek.value)};
 function mode(on){
  if(S.exporting||busy)return;
  if(on)video.pause();else pauseStory();
+ if(on){$("#sourceEmbed").removeAttribute("src");$("#sourceEmbed").hidden=true;$("#refEmbed").removeAttribute("src");$("#refEmbed").hidden=true}
  $("#editor").hidden=on;$("#story").hidden=!on;
  $("#storyMode").setAttribute("aria-pressed",on);$("#editMode").setAttribute("aria-pressed",!on);
  shell.classList.remove("tall");

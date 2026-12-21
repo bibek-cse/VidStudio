@@ -1,6 +1,5 @@
-// Keep AI runtime files across editor releases. Transformers.js stores model
-// weights separately. Never intercept arbitrary source links or user footage.
-const CACHE = "shortsstudio-v11";
+// Reuse on-device models across releases without caching private media.
+const CACHE = "shortsstudio-v111";
 const RUNTIME = "shortsstudio-runtime-v1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "worker.js", "translit.js",
   "evening.mp3", "manifest.json", "logo.svg", "icons/preview.mp4", "icons/icon-192.png",
@@ -22,15 +21,20 @@ self.addEventListener("fetch",event=>{
   if(request.method!=="GET"||request.headers.has("range"))return;
   const url=new URL(request.url),path=url.origin+url.pathname;
   const shell=files.has(path);
-  const dependency=url.protocol==="https:"&&(
-    (url.hostname==="cdn.jsdelivr.net"&&/^\/npm\/(?:@huggingface\/transformers@|@mediapipe\/tasks-vision@|onnxruntime-web@)/.test(url.pathname))||
-    (url.hostname==="storage.googleapis.com"&&url.pathname.startsWith("/mediapipe-models/face_detector/"))
+  const modelPrefix=new URL("models/Xenova/",self.registration.scope).href;
+  const model=path.startsWith(modelPrefix)&&/^whisper-(tiny|base|small)\//.test(path.slice(modelPrefix.length));
+  const dependency=model||url.protocol==="https:"&&(
+    (url.hostname==="cdn.jsdelivr.net"&&(
+      /^\/npm\/(?:@huggingface\/transformers@|onnxruntime-web@|face-api\.js@0\.22\.2\/)/.test(url.pathname)||
+      url.pathname.startsWith("/gh/justadudewhohacks/face-api.js@0.22.2/weights/")
+    ))||
+    (url.hostname==="huggingface.co"&&/^\/Xenova\/whisper-(tiny|base|small)\/resolve\//.test(url.pathname))
   );
   if(!shell&&!dependency)return;
   event.respondWith((async()=>{
     const cache=await caches.open(shell?CACHE:RUNTIME),key=shell?path:request;
     const hit=await cache.match(key);
-    if(hit&&(dependency||request.mode!=="navigate"&&(!url.search||url.search==="?v=11")))return hit;
+    if(hit&&(dependency||request.mode!=="navigate"&&(!url.search||url.search==="?v=11.1")))return hit;
     try{
       const response=await fetch(request);
       if(response.ok||(!shell&&response.type==="opaque"&&request.destination==="script")){
