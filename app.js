@@ -22,7 +22,7 @@ const WM = `<svg class="wm" viewBox="0 0 512 512" aria-hidden="true"><g fill="no
 <ellipse cx="300" cy="182" rx="22" ry="32" transform="rotate(-28 300 182)"/></g></svg>`;
 
 function highlight(title) {
-  const clean = title.replace(/#\S+/g, "").replace(/\s+/g, " ").trim();
+  const clean = title.replace(/#\S+/g, "").replace(/\|\s*Bhajan Marg\s*$/i, "").replace(/\s+/g, " ").trim();
   const words = clean.split(" ");
   const strip = w => w.replace(/[^\p{L}\p{M}\p{N}]/gu, "").toLowerCase();
   let idx = words.findIndex(w => EMPH.some(e => strip(w) === e.toLowerCase() || strip(w).startsWith(e.toLowerCase())));
