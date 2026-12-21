@@ -1,4 +1,4 @@
-name: Deploy studio
+name: Deploy VidStudio
 
 # Publishes the site with the Whisper models bundled under /models, so the first model
 # download comes from GitHub Pages (fast) instead of Hugging Face. Nothing is committed.
@@ -41,7 +41,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html style.css app.js worker.js translit.js sw.js manifest.json evening.mp3 icons fonts .nojekyll _site/
+          cp -r index.html style.css app.js worker.js translit.js sw.js manifest.json logo.svg evening.mp3 icons fonts .nojekyll _site/
           cp -r models _site/models
           du -sh _site
       - uses: actions/upload-pages-artifact@v3

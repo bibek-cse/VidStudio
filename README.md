@@ -1,8 +1,8 @@
-<p align="center"><img src="icons/icon-192.png" width="88" alt=""></p>
-<h1 align="center">Radhe Vani Studio</h1>
-<p align="center"><b>Auto captions for your Shorts — offline AI, right in the browser.</b><br>
+<p align="center"><img src="logo.svg" width="96" alt="VidStudio logo"></p>
+<h1 align="center">VidStudio</h1>
+<p align="center"><b>Offline AI captions for your Shorts — right in the browser.</b><br>
 Load a video → Whisper turns speech into Hindi / Hinglish / English captions → style them on the lower-middle → download.</p>
-<p align="center"><a href="https://bibek-cse.github.io/RadheVani/"><b>Open the studio</b></a> · <a href="https://www.youtube.com/@12bibekdas">@12bibekdas</a></p>
+<p align="center"><a href="https://bibek-cse.github.io/VidStudio/"><b>Open VidStudio</b></a> · <a href="https://www.youtube.com/@12bibekdas">@12bibekdas</a></p>
 
 ## Features
 - **Offline speech-to-text**: Whisper (tiny 40 MB / base 80 MB / small 250 MB) runs on your device via transformers.js.
@@ -12,7 +12,7 @@ Load a video → Whisper turns speech into Hindi / Hinglish / English captions �
 - **Editable**: change start/end/text of every caption; `*word` makes a word yellow; add captions at the playhead.
 - **Layouts**: full-screen 9:16, or a Jaspal-style card with blurred backdrop and yellow-highlighter headline.
 - **Credit and watermark** lines (paste a YouTube link to fill the credit with the channel name).
-- **Music**: optional soft instrumental (Radhe Vani's own) under the voice, with levels.
+- **Music**: optional soft instrumental (VidStudio's own) under the voice, with levels.
 - **Export**: 720×1280 MP4 (or WebM where MP4 recording isn't supported) + SRT download.
 - **Installable** PWA; works offline after the first visit.
 
@@ -21,7 +21,7 @@ Load a video → Whisper turns speech into Hindi / Hinglish / English captions �
 index.html style.css app.js   editor UI, canvas renderer, export
 worker.js                     Whisper speech-to-text (transformers.js, runs in a Web Worker)
 translit.js                   Hindi (Devanagari) -> Hinglish
-sw.js manifest.json icons/    offline + install
+sw.js manifest.json logo.svg icons/   offline + install
 fonts/ evening.mp3            Montserrat, Inter, Lora (OFL) and the instrumental
 ```
 
@@ -29,4 +29,5 @@ fonts/ evening.mp3            Montserrat, Inter, Lora (OFL) and the instrumental
 Use footage you have the right to edit and post (your own recordings, or with the owner's permission).
 A credit line is good practice but isn't permission.
 
-The previous reel-feed app and automation are kept on the `v1-reels` branch; earlier rendered Shorts remain in the `shorts` release.
+VidStudio grew out of the Radhe Vani project; the earlier reel-feed app and automation are kept on the `v1-reels` branch,
+and earlier rendered Shorts remain in the `shorts` release.

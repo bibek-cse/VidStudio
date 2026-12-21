@@ -1,4 +1,4 @@
-// Radhe Vani Studio — load a video, auto-caption it offline with Whisper, style the captions on the
+// VidStudio — load a video, auto-caption it offline with Whisper, style the captions on the
 // lower-middle, and export a captioned video. Everything runs in this browser; nothing is uploaded.
 import { toHinglish } from "./translit.js";
 
@@ -331,7 +331,7 @@ $("#export").onclick = async () => {
   S.exporting = false; $("#export").disabled = false;
   const ext = mime.includes("mp4") ? "mp4" : "webm";
   const blob = new Blob(chunks, { type: mime.split(";")[0] });
-  const link = $("#download"); link.href = URL.createObjectURL(blob); link.download = `${S.name}_radhevani.${ext}`;
+  const link = $("#download"); link.href = URL.createObjectURL(blob); link.download = `${S.name}_vidstudio.${ext}`;
   link.textContent = `⤓ Download ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)`; link.hidden = false;
   progress(bar, 1, "Export finished");
 };

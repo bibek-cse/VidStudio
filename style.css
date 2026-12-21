@@ -6,7 +6,7 @@
 [hidden]{display:none!important}
 body{background:var(--bg);color:#eee;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-header b{display:flex;gap:8px;align-items:center}header img{width:26px;height:26px;border-radius:50%}
+header b{display:flex;gap:8px;align-items:center;font-size:17px;letter-spacing:.2px}header .y{color:var(--y)}header img{width:26px;height:26px;border-radius:50%}
 .pill{font-size:12px;padding:3px 10px;border-radius:99px;background:#1f2a1f;color:#9be39b}
 .pill.off{background:#2a1f1f;color:#e3a19b}
 main{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,520px);gap:20px;justify-content:center;padding:16px}
