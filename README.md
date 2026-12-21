@@ -1,34 +1,21 @@
-<p align="center"><img src="logo.svg" width="120" alt="Radhe Vani logo"></p>
+# Radhe Vani • राधे वाणी
 
-<h1 align="center">Radhe Vani 🙏</h1>
-<p align="center"><b>सुनो · समझो · अपनाओ</b><br>Short, simple satsang clips of Pujya Shri Hit Premanand Govind Sharan Ji Maharaj — in one swipeable page.</p>
+[Open Radhe Vani](https://bibek-cse.github.io/RadheVani/) · [@12bibekdas](https://www.youtube.com/@12bibekdas) · [Bhajan Marg](https://www.youtube.com/@BhajanMarg)
 
-<p align="center">
-  <a href="https://bibek-cse.github.io/RadheVani/"><b>🌐 Open the site</b></a> ·
-  <a href="https://www.youtube.com/@12bibekdas">▶ YouTube @12bibekdas</a> ·
-  <a href="https://www.youtube.com/@BhajanMarg">Official: Bhajan Marg</a>
-</p>
+An independent fan project inspired by Shri Hit Premanand Govind Sharan Ji Maharaj.
 
----
+## Originals
 
-### ✨ What it does
-- **Auto-updating** — a GitHub Action pulls the newest videos from @12bibekdas and Bhajan Marg every 3 hours.
-- **Caption cards** — bold white captions with one key word in yellow.
-- **Swipe to watch** — tap any card for a full-screen, vertical reel player (YouTube's own player).
-- **Topics** — नाम जप, भक्ति, मन, माता-पिता, प्रेम, युवा, क्रोध, कर्म.
-- **Sort** — Latest · Popular · Oldest, and filter by channel.
-- **Installable** — add it to your home screen like an app.
+Four silent, 20-second readings combine original editorial writing with static AI illustrations. Select a topic, open the reader and use the language button to switch between Hindi, English and both. The SRT button saves the selected track for your own edit. The writing is commentary, never a transcript or a quotation from Maharaj Ji.
 
-### 🛠 How it works
-```
-scripts/fetch_feeds.py   → reads YouTube RSS, tags topics, merges into data/videos.json
-.github/workflows/update.yml → runs it every 3 hours and commits changes
-index.html + app.js      → static page on GitHub Pages
-```
-To add another channel, add its channel ID to `CHANNELS` in `scripts/fetch_feeds.py`.
+To add a reading, append a title and five Hindi/English pairs to episodes in app.js. Each cue is four seconds. A single asterisk starts the saffron highlight and is omitted from the subtitle file.
 
-### 🙏 Credit
-This is a **fan seva page, not an official site** of Maharaj Ji. All teachings and original recordings belong to
-[Bhajan Marg](https://www.youtube.com/@BhajanMarg). Please watch and subscribe there too.
+## Satsang library
 
-Made by [Bibek Das](https://github.com/bibek-cse) · Radhe Radhe
+scripts/fetch_feeds.py refreshes data/videos.json from the configured YouTube feeds every three hours via GitHub Actions. Cards link to their uploader and watch page. Copy credits includes the source title, channel, watch link and curator. Only YouTube serves the playback and the source captions. The player requests Hindi CC where available. Use the original link if embedding is disabled.
+
+The feed does not establish who owns all underlying rights. Attribution is not permission. Do not reuse third-party recordings, thumbnails, transcripts or music in an upload without appropriate rights. The app does not download, remix or repost recordings. The SRT export only applies to the original readings.
+
+## Preview
+
+Run python -m http.server 8000 in the repository and open http://localhost:8000. Bump the Radhe Vani cache version in sw.js when changing cached assets.

@@ -1,87 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Radhe Vani — Premanand Ji Maharaj ke Vachan</title>
-<meta name="description" content="Short, simple satsang clips of Pujya Shri Hit Premanand Govind Sharan Ji Maharaj — updated automatically. A fan seva page by @12bibekdas; all credit to Bhajan Marg.">
-<meta name="theme-color" content="#0d0d0d">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radhe Vani • प्रेमानंद जी महाराज से प्रेरित चिंतन</title>
+<meta name="description" content="राधे वाणी के मौलिक विचार और प्रेमानंद जी महाराज के सत्संग। Independent fan project by @12bibekdas.">
+<meta name="theme-color" content="#100e17">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Mukta:wght@500;700;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="lotus.webp">
+<link rel="apple-touch-icon" href="lotus.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="banner">
-  <div class="strip strip-a"></div>
-  <div class="strip strip-b"></div>
-  <h1 class="banner-text"><span>सुनो</span><span>समझो</span><span>अपनाओ</span></h1>
-</header>
-
-<section class="profile">
-  <img class="avatar" src="logo.svg" alt="Radhe Vani logo">
-  <div class="who">
-    <h2>Radhe Vani</h2>
-    <p class="meta">@12bibekdas · <span id="count">—</span> videos</p>
-    <p class="bio">Premanand Ji Maharaj ke vachan — chhote, saral, roz. Life, parents, naam jap aur mann ki baatein.</p>
-    <p class="links">
-      <a href="https://www.youtube.com/@12bibekdas" target="_blank" rel="noopener">▶ YouTube</a>
-      <a href="https://github.com/bibek-cse" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">Official: Bhajan Marg</a>
-    </p>
-    <div class="actions">
-      <a class="btn sub" href="https://www.youtube.com/@12bibekdas?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
-      <button class="btn ghost" id="installBtn" hidden>Install app</button>
-    </div>
-  </div>
+<header><div class="wrap bar">
+<a class="brand" href="./"><img src="lotus.webp" alt="">Radhe Vani</a>
+<nav><a href="#originals">चिंतन</a><a href="#library">सत्संग</a><button id="about">About</button></nav>
+<button id="installBtn" hidden>Install</button>
+<a class="subscribe" target="_blank" rel="noopener" href="https://www.youtube.com/@12bibekdas?sub_confirmation=1"><svg width="20" height="16" viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff3636"/><path d="M10 5L17 9L10 13Z" fill="white"/></svg> Subscribe</a>
+</div></header>
+<main class="wrap">
+<section id="originals">
+<div id="hero"><div class="art"></div><div class="intro">
+<div class="label">RADHE VANI &nbsp; / &nbsp; ORIGINALS</div>
+<h1 id="question"></h1><p>प्रेमानंद जी महाराज से प्रेरित हमारा चिंतन</p>
+<button class="primary" id="begin">▶︎ &nbsp; चिंतन देखें</button> <small>20 सेकंड &nbsp; · &nbsp; हिन्दी + EN</small>
+</div></div>
+<div id="episodes"></div>
 </section>
-
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="all">Home</button>
-  <button class="tab" data-tab="shorts">Shorts</button>
-  <button class="tab" data-tab="videos">Videos</button>
-  <button class="tab" data-tab="about">About</button>
-</nav>
-
-<main id="library">
-  <div class="chips" id="sortChips">
-    <button class="chip active" data-sort="latest">Latest</button>
-    <button class="chip" data-sort="popular">Popular</button>
-    <button class="chip" data-sort="oldest">Oldest</button>
-    <span class="sep"></span>
-    <button class="chip src" data-src="all">All</button>
-    <button class="chip src" data-src="me">@12bibekdas</button>
-    <button class="chip src" data-src="bm">Bhajan Marg</button>
-  </div>
-  <div class="chips topics" id="topicChips"></div>
-  <div class="grid" id="grid"></div>
-  <p class="empty" id="empty" hidden></p>
+<section id="library">
+<div class="line"><h2>सत्संग संग्रह</h2><input type="search" id="search" placeholder="वीडियो खोजें…" aria-label="वीडियो खोजें"></div>
+<div class="line filters"><div class="tabs">
+<button data-tab="all" class="active">सभी</button><button data-tab="shorts">Shorts</button><button data-tab="videos">Videos</button></div>
+<div><select id="src" aria-label="Channel"><option value="all">All channels</option></select>
+<select id="sort" aria-label="Sort"><option value="latest">Latest</option><option value="popular">Popular</option><option value="oldest">Oldest</option></select></div></div>
+<div id="topics"></div><div id="grid"></div><p id="status" role="status">लोड हो रहा है…</p>
+</section>
 </main>
-
-<section id="about" class="about" hidden>
-  <h3>About Radhe Vani</h3>
-  <p>Radhe Vani is a fan <b>seva</b> page that collects short satsang clips of
-  <b>Pujya Shri Hit Premanand Govind Sharan Ji Maharaj</b> in one easy, swipeable place.
-  New videos are pulled in automatically every few hours from
-  <a href="https://www.youtube.com/@12bibekdas" target="_blank" rel="noopener">@12bibekdas</a> and the official
-  <a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">Bhajan Marg</a> channel.</p>
-  <p class="note">This is <b>not</b> an official channel or website of Maharaj Ji. All teachings and original recordings belong to
-  Bhajan Marg — please watch, like and subscribe there too. Videos play through YouTube's own player.</p>
-  <p class="note">Made with 🙏 by <a href="https://github.com/bibek-cse" target="_blank" rel="noopener">Bibek Das</a>.
-  <span id="updated"></span></p>
-</section>
-
-<footer class="foot">Radhe Radhe 🙏 · Fan seva page · Credit: <a href="https://www.youtube.com/@BhajanMarg" target="_blank" rel="noopener">Bhajan Marg</a></footer>
-
-<!-- Reel viewer -->
-<div class="viewer" id="viewer" hidden>
-  <button class="close" id="closeViewer" aria-label="Close">✕</button>
-  <div class="reels" id="reels"></div>
-</div>
-
-<script src="app.js"></script>
-</body>
-</html>
+<footer>Radhe Vani · Independent fan page by <a href="https://www.youtube.com/@12bibekdas">@12bibekdas</a> · <button id="credits">Credits &amp; rights</button></footer>
+<dialog id="info"><button class="close" aria-label="Close">×</button><h2>Radhe Vani</h2>
+<p>सुनो · समझो · अपनाओ</p>
+<p>यह @12bibekdas का स्वतंत्र प्रशंसक पेज है। इसका महाराज जी या भजन मार्ग से कोई आधिकारिक संबंध नहीं है। हमारे चिंतन मौलिक हैं, महाराज जी के शब्द नहीं। चित्र एआई से बनाए गए हैं।</p>
+<p>Originals are silent, captioned reflections by Radhe Vani with AI illustrations. Each YouTube video links to the uploader and original watch page. Rights remain with the respective owners. Attribution does not grant reuse permission. No recordings or music are redistributed here.</p>
+<a href="https://www.youtube.com/@BhajanMarg">Bhajan Marg ↗</a> · <a href="https://github.com/bibek-cse/RadheVani">GitHub ↗</a><p id="updated"></p></dialog>
+<dialog id="reading"><button class="close" aria-label="Close">×</button><div class="still"></div>
+<div class="script"><div class="label">RADHE VANI &nbsp; / &nbsp; हमारा चिंतन</div><h2 id="hi"></h2><p id="en" lang="en"></p></div>
+<div class="controls"><input id="time" aria-label="Seek" type="range" min="0" max="20" step=".01" value="0">
+<div class="line"><button id="pause">Pause</button><button id="lang">हिन्दी + EN</button><button id="srt">↓ SRT</button><button id="next">Next →</button></div>
+<small>मौलिक चिंतन · महाराज जी का उद्धरण नहीं · AI चित्र</small></div></dialog>
+<dialog id="viewer"><button class="close" aria-label="Close">×</button><div id="reels"></div></dialog>
+<script src="app.js"></script></body></html>

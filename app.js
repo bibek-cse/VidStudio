@@ -1,184 +1,142 @@
-// Radhe Vani — fan seva page. Data comes from data/videos.json (updated by GitHub Actions).
-const TOPICS = {
-  naam:    "🪷 नाम जप",
-  bhakti:  "🙏 भक्ति",
-  mind:    "🧠 मन",
-  parents: "👨‍👩‍👦 माता-पिता",
-  love:    "❤️ प्रेम",
-  youth:   "🎓 युवा",
-  anger:   "🔥 क्रोध",
-  karma:   "⚖️ कर्म",
-};
-// Words worth highlighting in yellow (Learn-with-Jaspal style captions)
-const EMPH = ["नाम","जप","राधा","भक्ति","भगवान","प्रभु","मन","प्रेम","सच्चा","सच्ची","असली","माता","पिता","माँ","कर्म",
-  "क्रोध","सुख","दुख","दुःख","शांति","भाग्य","पाप","जीवन","सत्य","true","real","love","life","god","peace","mind"];
-
-const state = { all: [], tab: "all", sort: "latest", src: "all", topic: null, channels: {} };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-const WM = `<svg class="wm" viewBox="0 0 512 512" aria-hidden="true"><g fill="none" stroke="#FFD60A" stroke-width="14" stroke-linecap="round">
-<path d="M90 380 L420 150"/><ellipse cx="300" cy="180" rx="60" ry="88" transform="rotate(-28 300 180)"/>
-<ellipse cx="300" cy="182" rx="22" ry="32" transform="rotate(-28 300 182)"/></g></svg>`;
-
-function highlight(title) {
-  const clean = title.replace(/#\S+/g, "").replace(/\|\s*Bhajan Marg\s*$/i, "").replace(/\s+/g, " ").trim();
-  const words = clean.split(" ");
-  const strip = w => w.replace(/[^\p{L}\p{M}\p{N}]/gu, "").toLowerCase();
-  let idx = words.findIndex(w => EMPH.some(e => strip(w) === e.toLowerCase() || strip(w).startsWith(e.toLowerCase())));
-  if (idx < 0) {
-    let best = -1, len = 0;
-    words.forEach((w, i) => { const l = strip(w).length; if (l > len) { len = l; best = i; } });
-    idx = len > 3 ? best : -1;
-  }
-  return words.map((w, i) => i === idx ? `<mark>${esc(w)}</mark>` : esc(w)).join(" ");
+// Each four-second cue is original editorial writing, never a quoted transcript.
+const episodes = [
+ ["मन की शांति",[
+ ["मन कैसे *शांत हो?","How can the mind find quiet?"],
+ ["माला हाथ में है। *मन कहाँ है?","Your beads are in your hand. Where is your mind?"],
+ ["शायद कल की *किसी बात में।","Perhaps in yesterday’s conversation."],
+ ["ध्यान भटका तो *खुद को मत डाँटो।","When attention wanders, be gentle with yourself."],
+ ["अगले मनके से *फिर शुरू करो।","Begin again with the next bead."]]],
+ ["परिवार",[
+ ["बच्चा आपका *समय माँगता है","Your child is asking for your time."],
+ ["आज उसने कहा, *मेरी बात सुनो।","Today they said, “Listen to me.”"],
+ ["हमने कहा, *बस एक मिनट।","We said, “Just a minute.”"],
+ ["आज फ़ोन रखकर *पूछें, फिर क्या हुआ?","Put the phone down and ask, “What happened next?”"],
+ ["इस बार *पूरा जवाब सुनें।","This time, stay for the whole answer."]]],
+ ["क्रोध",[
+ ["गुस्से में *क्या कहें?","What can we say in anger?"],
+ ["जवाब लिख लिया? *अभी भेजें नहीं।","Typed your reply? Hold it for a moment."],
+ ["पहले पढ़ें, *चोट कहाँ लगी?","Read it back. What hurt you?"],
+ ["“तुम हमेशा…” की जगह *“मुझे दुख हुआ” कहें।","Try “I felt hurt” instead of “You always…”"],
+ ["फिर पूछें, *क्या हम बात करें?","Then ask, “Can we talk?”"]]],
+ ["सेवा",[
+ ["सेवा कहाँ से *शुरू करें?","Where does service begin?"],
+ ["आज खाने के बाद *ज़रा रुकिए।","Pause after dinner tonight."],
+ ["रोज़ आख़िरी थाली *कौन उठाता है?","Who clears the last plate every day?"],
+ ["आज वो काम *आप कर लीजिए।","Take that task on yourself today."],
+ ["कल भी याद रहे, *तो आदत बन जाए।","Remember again tomorrow. Let it become a habit."]]]
+];
+let episode=0, clock, started, elapsed=0, lang=0;
+const marked = s=>s.split('*').map((x,i)=>i?'<mark>'+esc(x)+'</mark>':esc(x)).join('');
+function select(i){
+ episode=i;
+ $('#question').innerHTML=marked(episodes[i][1][0][0]);
+ $('#episodes').innerHTML=episodes.map(([title],n)=>`<button aria-pressed="${i===n}" data-episode="${n}"><span>0${n+1}</span> ${title}</button>`).join('');
 }
-
-function fmtViews(n) {
-  if (!n) return "";
-  if (n >= 1e7) return (n / 1e7).toFixed(n >= 1e8 ? 0 : 1).replace(/\.0$/, "") + " crore views";
-  if (n >= 1e5) return (n / 1e5).toFixed(1).replace(/\.0$/, "") + " lakh views";
-  if (n >= 1e3) return Math.round(n / 1e3) + "K views";
-  return n + " views";
+$('#episodes').onclick=e=>{const b=e.target.closest('button');if(b)select(+b.dataset.episode)};
+function paint(){
+ const [hi,en]=episodes[episode][1][Math.min(4,Math.floor(elapsed/4))];
+ $('#hi').innerHTML=marked(hi);$('#en').textContent=en;
+ $('#hi').hidden=lang===2;$('#en').hidden=lang===1;
+ $('#time').value=elapsed;
+ $('#lang').textContent=['हिन्दी + EN','हिन्दी','English'][lang];
 }
-const srcName = s => s === "me" ? "@12bibekdas" : "Bhajan Marg";
-
-function filtered() {
-  let v = state.all.slice();
-  if (state.tab === "shorts") v = v.filter(x => x.short);
-  if (state.tab === "videos") v = v.filter(x => !x.short);
-  if (state.src !== "all") v = v.filter(x => x.src === state.src);
-  if (state.topic) v = v.filter(x => (x.topics || []).includes(state.topic));
-  if (state.sort === "popular") v.sort((a, b) => (b.views || 0) - (a.views || 0));
-  else if (state.sort === "oldest") v.sort((a, b) => (a.published || "").localeCompare(b.published || ""));
-  else v.sort((a, b) => (b.published || "").localeCompare(a.published || ""));
-  return v;
+function stop(){
+ clearInterval(clock);clock=null;
+ $('#pause').textContent=elapsed>=20?'Replay':'Play';
 }
-
-function render() {
-  const list = filtered();
-  const grid = $("#grid");
-  grid.innerHTML = list.map((v, i) => `
-    <article class="card${v.short ? "" : " wide"}" data-i="${i}" tabindex="0" aria-label="${esc(v.title)}">
-      ${WM}
-      <h4 class="cap">${highlight(v.title)}</h4>
-      <span class="play">▶</span>
-      <div class="foot"><span class="badge ${v.src}">${srcName(v.src)}</span><span>${fmtViews(v.views)}</span></div>
-    </article>`).join("");
-  const empty = $("#empty");
-  empty.hidden = list.length > 0;
-  if (!list.length) empty.textContent = state.all.length
-    ? "इस फ़िल्टर में अभी कोई वीडियो नहीं — दूसरा विषय चुनें 🙏"
-    : "वीडियो लोड हो रहे हैं… पहली बार अपडेट होने में कुछ मिनट लगते हैं 🙏";
-  grid.querySelectorAll(".card").forEach(c => {
-    const open = () => openViewer(list, +c.dataset.i);
-    c.addEventListener("click", open);
-    c.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
-  });
+function play(){
+ stop();if(elapsed>=20)elapsed=0;
+ started=performance.now()-elapsed*1000;
+ $('#pause').textContent='Pause';paint();
+ clock=setInterval(()=>{elapsed=Math.min(20,(performance.now()-started)/1000);paint();if(elapsed>=20)stop()},100);
 }
-
-function renderTopics() {
-  const counts = {};
-  state.all.forEach(v => (v.topics || []).forEach(t => counts[t] = (counts[t] || 0) + 1));
-  $("#topicChips").innerHTML = Object.entries(TOPICS)
-    .map(([k, label]) => `<button class="chip${state.topic === k ? " active" : ""}" data-topic="${k}">${label}${counts[k] ? ` · ${counts[k]}` : ""}</button>`).join("");
-  $("#topicChips").querySelectorAll(".chip").forEach(b => b.onclick = () => {
-    state.topic = state.topic === b.dataset.topic ? null : b.dataset.topic;
-    renderTopics(); render();
-  });
+$('#begin').onclick=()=>{$('#reading').showModal();elapsed=0;play()};
+$('#reading').onclose=stop;
+$('#pause').onclick=()=>clock?stop():play();
+$('#next').onclick=()=>{select((episode+1)%episodes.length);elapsed=0;play()};
+$('#lang').onclick=()=>{lang=(lang+1)%3;paint()};
+$('#time').oninput=e=>{elapsed=+e.target.value;started=performance.now()-elapsed*1000;paint();if(!clock)stop()};
+$('#srt').onclick=()=>{
+ const stamp=s=>'00:00:'+String(s).padStart(2,'0')+',000';
+ const data=episodes[episode][1].map(([h,e],n)=>[n+1,stamp(n*4)+' --> '+stamp(n*4+4),...[lang!==2?h.replace('*',''):'',lang!==1?e:''].filter(Boolean),''].join('\r\n')).join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'application/x-subrip;charset=utf-8'}));
+ link.download='RadheVani-0'+(episode+1)+'-'+['hi-en','hi','en'][lang]+'.srt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+select(0);
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#about').onclick=$('#credits').onclick=()=>$('#info').showModal();
+const topics={naam:'नाम जप',bhakti:'भक्ति',mind:'मन',parents:'माता-पिता',love:'प्रेम',youth:'युवा',anger:'क्रोध',karma:'कर्म'};
+let all=[], channels={}, list=[], topic='', tab='all', observer;
+const watch=v=>'https://www.youtube.com/watch?v='+v.id;
+const channel=v=>'https://www.youtube.com/'+encodeURIComponent(channels[v.src].handle).replace('%40','@');
+const handle=v=>esc(channels[v.src].handle);
+const source=v=>`<a target="_blank" rel="noopener" href="${channel(v)}">${handle(v)}</a> · <a target="_blank" rel="noopener" href="${watch(v)}">मूल वीडियो ↗</a>`;
+const views=v=>Number(v.views)>0?new Intl.NumberFormat('en',{notation:'compact'}).format(v.views)+' views':'';
+const clean=v=>v.title.replace(/#(?!\d)\S+/g,'').replace(/\s*\|?\s*Bhajan Marg\s*$/i,'').trim()||v.title;
+function render(){
+ const query=$('#search').value.trim().toLowerCase(),src=$('#src').value,sort=$('#sort').value;
+ list=all.filter(v=>(tab==='all'||v.short===(tab==='shorts'))&&(src==='all'||v.src===src)&&(!topic||v.topics?.includes(topic))&&v.title.toLowerCase().includes(query));
+ list.sort((a,b)=>sort==='popular'?b.views-a.views:(sort==='latest'?-1:1)*String(a.published).localeCompare(String(b.published)));
+ $('#topics').innerHTML=Object.entries({'':'सभी विषय',...topics}).map(([key,label])=>`<button data-topic="${key}" aria-pressed="${key===topic}">${label}</button>`).join('');
+ $('#grid').innerHTML=list.map((v,i)=>`<article><button class="open" data-i="${i}">
+ <span class="poster"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><b>${v.short?'Shorts':'Video'}</b><i>▶</i></span>
+ <strong>${esc(clean(v))}</strong></button>
+ <div class="by">${source(v)}</div><small>${views(v)} · ${esc((v.published||'').slice(0,10))}</small></article>`).join('');
+ $('#grid').querySelectorAll('img').forEach(img=>img.onerror=()=>img.hidden=true);
+ $('#status').textContent=list.length?'':all.length?'इस फ़िल्टर में कोई वीडियो नहीं मिला।':'वीडियो उपलब्ध नहीं हैं। कृपया फिर कोशिश करें।';
 }
-
-/* ---------- Reel viewer (NewsInShorts-style vertical swipe) ---------- */
-let observer;
-function embedUrl(id) {
-  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
-}
-function openViewer(list, start) {
-  const reels = $("#reels");
-  reels.innerHTML = list.map((v, i) => `
-    <section class="reel" data-id="${esc(v.id)}" data-i="${i}">
-      <div class="frame${v.short ? "" : " wide"}"><div class="ph">${WM}<h4 class="cap">${highlight(v.title)}</h4></div></div>
-      <p class="t">${highlight(v.title)}</p>
-      <div class="row">
-        <a class="yt" href="${esc(v.link)}" target="_blank" rel="noopener">▶ YouTube पर देखें</a>
-        <button data-share="${i}">Share</button>
-        <span style="align-self:center;color:#888;font-size:12px">${srcName(v.src)} ${fmtViews(v.views) ? "· " + fmtViews(v.views) : ""}</span>
-      </div>
-    </section>`).join("") + `<p class="hint">ऊपर स्वाइप करें ↑</p>`;
-  $("#viewer").hidden = false;
-  document.body.style.overflow = "hidden";
-  history.pushState({ viewer: true }, "");
-
-  reels.querySelectorAll("[data-share]").forEach(b => b.onclick = async () => {
-    const v = list[+b.dataset.share];
-    const data = { title: v.title, text: v.title + " — Radhe Vani 🙏", url: v.link };
-    try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(v.link); b.textContent = "Copied ✓"; } } catch (_) {}
-  });
-
-  observer?.disconnect();
-  observer = new IntersectionObserver(entries => entries.forEach(e => {
-    const frame = e.target.querySelector(".frame");
-    const has = frame.querySelector("iframe");
-    if (e.isIntersecting && e.intersectionRatio > 0.6 && !has) {
-      const f = document.createElement("iframe");
-      f.src = embedUrl(e.target.dataset.id);
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      f.title = "YouTube video";
-      frame.appendChild(f);
-    } else if (!e.isIntersecting && has) {
-      has.remove();
-    }
-  }), { root: reels, threshold: [0, 0.6] });
-  reels.querySelectorAll(".reel").forEach(r => observer.observe(r));
-  requestAnimationFrame(() => reels.children[start]?.scrollIntoView({ behavior: "instant" }));
-}
-function closeViewer(fromPop) {
-  if ($("#viewer").hidden) return;
-  observer?.disconnect();
-  $("#reels").innerHTML = "";
-  $("#viewer").hidden = true;
-  document.body.style.overflow = "";
-  if (!fromPop && history.state?.viewer) history.back();
-}
-$("#closeViewer").onclick = () => closeViewer(false);
-window.addEventListener("popstate", () => closeViewer(true));
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(false); });
-
-/* ---------- Tabs & chips ---------- */
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
-  state.tab = t.dataset.tab;
-  const about = state.tab === "about";
-  $("#about").hidden = !about; $("#library").hidden = about;
-  if (!about) render();
+$('#grid').onclick=e=>{const b=e.target.closest('.open');if(b)openViewer(+b.dataset.i)};
+$('#topics').onclick=e=>{const b=e.target.closest('button');if(b){topic=b.dataset.topic;render()}};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ $('.tabs .active').classList.remove('active');b.classList.add('active');tab=b.dataset.tab;render();
 });
-document.querySelectorAll("[data-sort]").forEach(c => c.onclick = () => {
-  document.querySelectorAll("[data-sort]").forEach(x => x.classList.toggle("active", x === c));
-  state.sort = c.dataset.sort; render();
-});
-document.querySelectorAll("[data-src]").forEach(c => c.onclick = () => {
-  document.querySelectorAll("[data-src]").forEach(x => x.classList.toggle("active", x === c));
-  state.src = c.dataset.src; render();
-});
-document.querySelector('[data-src="all"]').classList.add("active");
-
-/* ---------- Install (PWA) ---------- */
+$('#search').oninput=$('#sort').onchange=$('#src').onchange=render;
+const reels=$('#reels');
+function openViewer(index){
+ reels.innerHTML=list.map((v,i)=>`<section class="reel" data-i="${i}">
+ <div class="frame ${v.short?'short':''}"></div>
+ <div class="details"><h3>${esc(v.title)}</h3>
+ <div>Uploader · ${source(v)}</div>
+ <small>YouTube CC · हिन्दी उपलब्ध होने पर · पुनः उपयोग की अनुमति की पुष्टि नहीं हुई है।</small>
+ <div class="tools"><button data-copy="${i}">Copy credits</button><button data-share="${i}">Share</button>
+ <button data-step="-1" aria-label="Previous" ${i===0?'disabled':''}>↑</button><button data-step="1" aria-label="Next" ${i===list.length-1?'disabled':''}>↓</button></div></div></section>`).join('');
+ $('#viewer').showModal();
+ reels.children[index].scrollIntoView({block:'start'});
+ observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const frame=entry.target.querySelector('.frame');
+  if(entry.intersectionRatio<0.55){frame.replaceChildren();return}
+  if(frame.childElementCount)return;
+  const v=list[+entry.target.dataset.i],f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=hi';
+  f.title=v.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;frame.append(f);
+ }),{root:reels,threshold:[0,.55]});
+ for(const r of reels.children)observer.observe(r);
+}
+$('#viewer').onclose=()=>{observer?.disconnect();reels.replaceChildren()};
+reels.onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const i=+b.closest('.reel').dataset.i,v=list[i],ch=channels[v.src];
+ if(b.dataset.step){reels.children[i+Number(b.dataset.step)]?.scrollIntoView({block:'start'});return}
+ const credit=[v.title,'YouTube uploader: '+ch.name+' ('+ch.handle+')',channel(v),watch(v),'Curated by Radhe Vani (@12bibekdas). Rights remain with their respective owners. Reuse permission unverified.'].join('\n');
+ try{
+  if(b.dataset.share && navigator.share)return await navigator.share({title:v.title,text:v.title+' — '+ch.handle,url:watch(v)});
+  await navigator.clipboard.writeText(b.dataset.copy?credit:watch(v));b.textContent='Copied ✓';
+ }catch(err){if(err.name!=='AbortError')window.prompt('Copy',credit)}
+};
 let deferred;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("#installBtn").hidden = false; });
-$("#installBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#installBtn").hidden = true; };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-
-/* ---------- Load ---------- */
-async function load() {
-  try {
-    const r = await fetch("data/videos.json?t=" + Date.now(), { cache: "no-store" });
-    const d = await r.json();
-    state.all = d.videos || [];
-    state.channels = d.channels || {};
-    $("#count").textContent = state.all.length;
-    if (d.updated) $("#updated").textContent = " Last updated: " + new Date(d.updated).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) + ".";
-  } catch (e) { state.all = []; }
-  renderTopics(); render();
+window.addEventListener('beforeinstallprompt', e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(deferred){await deferred.prompt();deferred=null;$('#installBtn').hidden=true}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function load(){
+ try{
+  const r=await fetch('data/videos.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);
+  const d=await r.json();channels=d.channels;
+  for(const [key,ch] of Object.entries(channels))$('#src').add(new Option(ch.handle,key));
+  all=d.videos.filter(v=>/^[\w-]{11}$/.test(v.id)&&channels[v.src]?.handle?.startsWith('@'));
+  $('#updated').textContent='Feed updated '+new Date(d.updated).toLocaleString('en-IN');
+  render();
+ }catch{ $('#status').textContent='वीडियो लोड नहीं हुए। कृपया पेज फिर खोलें।' }
 }
 load();
