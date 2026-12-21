@@ -153,3 +153,39 @@ h3{margin:0 0 6px;max-height:3em;overflow:auto}
 .poster strong{position:absolute;z-index:1;top:72%;transform:translateY(-50%);width:100%;margin:0;padding:0 6%;text-align:center;text-wrap:balance;color:white;font:italic 900 clamp(14px,1.55vw,21px)/1.12 Arial,sans-serif;text-transform:uppercase;text-shadow:0 2px 4px black;overflow-wrap:anywhere;-webkit-line-clamp:4}
 .poster strong mark{color:#ffda52}
 .open{margin-bottom:8px}
+
+/* ===== TikTok-style reels ===== */
+.reelsBtn{background:var(--gold);color:#111;border-radius:999px;padding:6px 14px;font-weight:800}
+#viewer.tt{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;background:#000}
+.ttTop{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(#000c,#0000);pointer-events:none}
+.ttTop>*{pointer-events:auto}
+.ttTop .close,#music{position:static;width:40px;height:40px;border-radius:50%;background:#ffffff1f;font-size:18px;color:#fff}
+#music[aria-pressed=true]{background:var(--gold);color:#111;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ttTabs{display:flex;gap:18px;font-weight:800;font-size:16px}
+.ttTabs button{color:#ffffffa0;padding:6px 0;border-bottom:2px solid transparent}
+.ttTabs button.on{color:#fff;border-color:#fff}
+#viewer.tt #reels{height:100dvh;scrollbar-width:none}
+#viewer.tt #reels::-webkit-scrollbar{display:none}
+#viewer.tt .reel{position:relative;height:100dvh;padding:0;display:flex;align-items:center;justify-content:center;background:#000;flex-direction:row;gap:0}
+.stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;background:#000;overflow:hidden}
+.stage.wide{aspect-ratio:auto;width:min(100vw,960px);display:flex;align-items:center}
+.stage .frame,.stage.wide .frame{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;background:#000}
+.stage.wide .frame{inset:auto 0;top:50%;transform:translateY(-50%);height:auto;aspect-ratio:16/9}
+.cap{position:absolute;top:64px;left:6%;right:6%;z-index:2;pointer-events:none;text-align:center;
+ font:900 clamp(20px,5.4vw,30px)/1.2 Arial,sans-serif;color:#fff;
+ text-shadow:0 0 2px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 4px 14px #000c}
+.cap mark{color:#ffd400;background:none}
+.creditTag{position:absolute;z-index:3;left:12px;top:calc(64px + 4.6em);font:700 12px Arial;color:#fff!important;background:#000a;border:1px solid #ffffff40;padding:5px 10px;border-radius:999px}
+.stage.wide .cap{top:calc(50% - 28vw - 3.2em)}
+.meta{position:absolute;left:0;right:76px;bottom:0;z-index:3;padding:60px 14px 20px;background:linear-gradient(#0000,#000d);pointer-events:none}
+.meta>*{pointer-events:auto}
+.meta b{font-size:16px}.meta p{font-size:14px;margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta .tags{color:var(--gold);font-size:13px}.meta small{display:block;margin-top:6px;color:#ddd}
+.rail{position:absolute;right:8px;bottom:90px;z-index:4;display:flex;flex-direction:column;gap:14px;align-items:center}
+.rail button,.rail a{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000}
+.rail i{font-style:normal;width:46px;height:46px;border-radius:50%;background:#0007;border:1px solid #ffffff30;display:grid;place-items:center;font-size:20px;margin-bottom:3px}
+.rail .liked i{background:#ff2d55}
+.ttEmpty{color:#aaa;text-align:center;padding-top:40vh}
+@media(min-width:760px){.meta{left:calc(50% - 28dvh);right:calc(50% - 28dvh + 60px)}.rail{right:calc(50% - 28dvh - 70px)}}
+@media(max-height:570px){.cap{font-size:18px;top:54px}}

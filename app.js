@@ -101,38 +101,85 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('#search').oninput=$('#sort').onchange=$('#src').onchange=render;
 const reels=$('#reels');
-function openViewer(index){
- if($('#featurePlayer').src)$('#featurePlayer').src=$('#featurePlayer').src;
- reels.innerHTML=list.map((v,i)=>`<section class="reel" data-i="${i}">
- <div class="focusTitle"><small>RADHE VANI &nbsp; / &nbsp; 15 SEC PREVIEW</small><div>${hookHTML(v)}</div></div>
- <div class="frame ${v.short?'short':''}"></div>
- <div class="details"><a class="editNow" href="studio.html?v=${v.id}">✂ Edit clip</a>
- <div>Uploader · ${source(v)}</div>
- <small>YouTube CC · हिन्दी उपलब्ध होने पर · पुनः उपयोग की अनुमति की पुष्टि नहीं हुई है।</small>
- <div class="tools"><button data-copy="${i}">Copy credits</button><button data-share="${i}">Share</button>
- <button data-step="-1" aria-label="Previous" ${i===0?'disabled':''}>↑</button><button data-step="1" aria-label="Next" ${i===list.length-1?'disabled':''}>↓</button></div></div></section>`).join('');
- $('#viewer').showModal();
- reels.children[index].scrollIntoView({block:'start'});
- observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-  const frame=entry.target.querySelector('.frame');
-  if(entry.intersectionRatio<0.55){frame.replaceChildren();return}
-  if(frame.childElementCount)return;
-  const v=list[+entry.target.dataset.i],f=document.createElement('iframe');
-  f.src='https://www.youtube-nocookie.com/embed/'+v.id+'?start=0&end=15&autoplay=1&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=hi';
-  f.title=v.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;frame.append(f);
- }),{root:reels,threshold:[0,.55]});
- for(const r of reels.children)observer.observe(r);
+let feed=[], feedName='foryou', liked=new Set();
+try{liked=new Set(JSON.parse(localStorage.getItem('rv-liked')||'[]'))}catch{}
+const credit='<a class="creditTag" target="_blank" rel="noopener" href="https://www.youtube.com/@BhajanMarg">🎥 Credit: @BhajanMarg</a>';
+const tagsOf=v=>(v.topics||[]).map(t=>'#'+(topics[t]||t)).join(' ');
+function buildFeed(name){
+ const shorts=all.filter(v=>v.short).sort((a,b)=>String(b.published).localeCompare(String(a.published)));
+ const long=all.filter(v=>!v.short).sort((a,b)=>String(b.published).localeCompare(String(a.published)));
+ if(name==='shorts')return shorts;
+ if(name==='videos')return long;
+ // For You: newest Shorts, with a popular long satsang after every four
+ const pop=[...long].sort((a,b)=>b.views-a.views),out=[];
+ shorts.forEach((v,i)=>{out.push(v);if(i%4===3&&pop.length)out.push(pop.shift())});
+ return out.concat(pop);
 }
-$('#viewer').onclose=()=>{observer?.disconnect();reels.replaceChildren()};
+function embed(v){
+ const base='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=hi';
+ return v.short?base+'&loop=1&playlist='+v.id:base+'&start=0&end=60';
+}
+function openViewer(index,items){
+ if($('#featurePlayer').src)$('#featurePlayer').src=$('#featurePlayer').src;
+ feed=items||list;
+ reels.innerHTML=feed.map((v,i)=>`<section class="reel" data-i="${i}">
+ <div class="stage ${v.short?'short':'wide'}"><div class="frame"></div>
+  <div class="cap">${hookHTML(v)}</div>${credit}</div>
+ <div class="meta"><b>${handle(v)}</b><p>${esc(clean(v))}</p><div class="tags">${esc(tagsOf(v))}</div>
+  <small>♪ Radhe Vani · original instrumental ${views(v)?'· '+views(v):''}</small></div>
+ <div class="rail">
+  <button data-like="${i}" class="${liked.has(v.id)?'liked':''}"><i>❤</i><span>Like</span></button>
+  <button data-share="${i}"><i>↗</i><span>Share</span></button>
+  <button data-copy="${i}"><i>©</i><span>Credits</span></button>
+  <a href="studio.html?v=${v.id}"><i>✂</i><span>Edit</span></a>
+  <a target="_blank" rel="noopener" href="${watch(v)}"><i>▶</i><span>YouTube</span></a>
+ </div></section>`).join('')+(feed.length?'':'<p class="ttEmpty">अभी कोई वीडियो नहीं 🙏</p>');
+ if(!$('#viewer').open)$('#viewer').showModal();
+ observer?.disconnect();
+ reels.children[index||0]?.scrollIntoView({block:'start'});
+ observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const frame=entry.target.querySelector('.frame');if(!frame)return;
+  if(entry.intersectionRatio<0.6){frame.replaceChildren();return}
+  if(frame.childElementCount)return;
+  const v=feed[+entry.target.dataset.i],f=document.createElement('iframe');
+  f.src=embed(v);f.title=v.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;frame.append(f);
+ }),{root:reels,threshold:[0,.6]});
+ for(const r of reels.querySelectorAll('.reel'))observer.observe(r);
+}
+function openFeed(name){
+ feedName=name;
+ document.querySelectorAll('[data-feed]').forEach(b=>b.classList.toggle('on',b.dataset.feed===name));
+ openViewer(0,buildFeed(name));
+}
+document.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>openFeed(b.dataset.feed));
+$('#reelsBtn').onclick=()=>openFeed('foryou');
+// Background music: Radhe Vani's own instrumental, quiet under the satsang audio
+const bgm=$('#bgm');bgm.volume=0;
+let fade;
+function music(on){
+ clearInterval(fade);$('#music').setAttribute('aria-pressed',on);
+ if(on)bgm.play().catch(()=>{});
+ fade=setInterval(()=>{const t=on?.12:0;bgm.volume=Math.max(0,Math.min(1,bgm.volume+(t>bgm.volume?.01:-.01)));
+  if(Math.abs(bgm.volume-t)<.011){bgm.volume=t;clearInterval(fade);if(!on)bgm.pause()}},60);
+}
+$('#music').onclick=()=>music($('#music').getAttribute('aria-pressed')!=='true');
+$('#viewer').onclose=()=>{observer?.disconnect();reels.replaceChildren();music(false)};
+$('#viewer').addEventListener('keydown',e=>{
+ const cur=Math.round(reels.scrollTop/reels.clientHeight);
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reels.children[cur+(e.key==='ArrowDown'?1:-1)]?.scrollIntoView({block:'start',behavior:'smooth'})}
+});
 reels.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
- const i=+b.closest('.reel').dataset.i,v=list[i],ch=channels[v.src];
- if(b.dataset.step){reels.children[i+Number(b.dataset.step)]?.scrollIntoView({block:'start'});return}
- const credit=[v.title,'YouTube uploader: '+ch.name+' ('+ch.handle+')',channel(v),watch(v),'Curated by Radhe Vani (@12bibekdas). Rights remain with their respective owners. Reuse permission unverified.'].join('\n');
+ const i=+b.closest('.reel').dataset.i,v=feed[i],ch=channels[v.src];
+ if(b.dataset.like!==undefined){
+  liked.has(v.id)?liked.delete(v.id):liked.add(v.id);b.classList.toggle('liked',liked.has(v.id));
+  try{localStorage.setItem('rv-liked',JSON.stringify([...liked]))}catch{}return;
+ }
+ const creditText=[v.title,'Credit: @BhajanMarg — https://www.youtube.com/@BhajanMarg','YouTube uploader: '+ch.name+' ('+ch.handle+')',watch(v),'Curated by Radhe Vani (@12bibekdas). Rights remain with their respective owners.'].join('\n');
  try{
-  if(b.dataset.share && navigator.share)return await navigator.share({title:v.title,text:v.title+' — '+ch.handle,url:watch(v)});
-  await navigator.clipboard.writeText(b.dataset.copy?credit:watch(v));b.textContent='Copied ✓';
- }catch(err){if(err.name!=='AbortError')window.prompt('Copy',credit)}
+  if(b.dataset.share!==undefined&&navigator.share)return await navigator.share({title:v.title,text:clean(v)+' — Credit: @BhajanMarg',url:watch(v)});
+  await navigator.clipboard.writeText(b.dataset.copy!==undefined?creditText:watch(v));b.querySelector('span').textContent='Copied ✓';
+ }catch(err){if(err.name!=='AbortError')window.prompt('Copy',creditText)}
 };
 let deferred;
 window.addEventListener('beforeinstallprompt', e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
@@ -162,6 +209,7 @@ async function load(){
   }
   $('#updated').textContent='Feed updated '+new Date(d.updated).toLocaleString('en-IN');
   render();
+  if(!new URLSearchParams(location.search).has('watch')&&!location.hash)openFeed('foryou');
  }catch{ $('#status').textContent='वीडियो लोड नहीं हुए। कृपया पेज फिर खोलें।' }
 }
 load();

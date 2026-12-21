@@ -1,5 +1,5 @@
 // Network-first for data, cache-first for the app shell.
-const CACHE = "radhe-vani-v7";
+const CACHE = "radhe-vani-v8";
 const SHELL = ["./", "index.html", "style.css", "app.js", "hooks.js", "evening.mp3", "studio.html", "studio.js", "lotus.webp", "dawn.webp", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

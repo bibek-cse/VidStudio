@@ -14,7 +14,7 @@
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="./"><img src="lotus.webp" alt="">Radhe Vani</a>
-<nav><a href="#originals">चिंतन</a><a href="#library">सत्संग</a><button id="about">About</button></nav>
+<nav><button id="reelsBtn" class="reelsBtn">▶ Reels</button><a href="#originals">चिंतन</a><a href="#library">सत्संग</a><button id="about">About</button></nav>
 <button id="installBtn" hidden>Install</button>
 <a class="subscribe" target="_blank" rel="noopener" href="https://www.youtube.com/@12bibekdas?sub_confirmation=1"><svg width="20" height="16" viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff3636"/><path d="M10 5L17 9L10 13Z" fill="white"/></svg> Subscribe</a>
 </div></header>
@@ -57,5 +57,8 @@
 <div class="controls"><input id="time" aria-label="Seek" type="range" min="0" max="20" step=".01" value="0">
 <div class="line"><button id="pause">Pause</button><button id="lang">हिन्दी + EN</button><button id="srt">↓ SRT</button><button id="next">Next →</button></div>
 <small>मौलिक चिंतन · महाराज जी का उद्धरण नहीं · AI चित्र</small></div></dialog>
-<dialog id="viewer"><button class="close" aria-label="Close">×</button><div id="reels"></div></dialog>
+<dialog id="viewer" class="tt"><div class="ttTop"><button class="close lib" aria-label="Open library">☰</button>
+<div class="ttTabs"><button data-feed="foryou" class="on">For You</button><button data-feed="shorts">Shorts</button><button data-feed="videos">Satsang</button></div>
+<button id="music" aria-pressed="false" aria-label="Background music">♪</button></div>
+<div id="reels"></div><audio id="bgm" src="evening.mp3" loop preload="none"></audio></dialog>
 <script src="hooks.js"></script><script src="app.js"></script></body></html>
