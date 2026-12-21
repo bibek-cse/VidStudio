@@ -4,7 +4,7 @@
   "title": "Phone Rakho, Bachpan Dekho! 📱❤️",
   "head": "Phone rakho,\n*bachpan dekho.",
   "topic": "parents",
-  "file": "originals/phone_bachpan.mp4",
+  "file": "https://github.com/bibek-cse/RadheVani/releases/download/shorts/phone_bachpan.mp4",
   "date": "2026-12-21"
  },
  {
@@ -12,7 +12,7 @@
   "title": "Gussa Aaye Toh 10 Second Ruko! 🔥🙏",
   "head": "Gussa aaye toh\n*10 second ruko.",
   "topic": "anger",
-  "file": "originals/gussa_10_second.mp4",
+  "file": "https://github.com/bibek-cse/RadheVani/releases/download/shorts/gussa_10_second.mp4",
   "date": "2026-12-21"
  },
  {
@@ -20,7 +20,7 @@
   "title": "Har Subah Ek Naya Mauka Hai! 🌅✨",
   "head": "Har subah ek\n*naya mauka hai.",
   "topic": "life",
-  "file": "originals/har_subah_naya_mauka.mp4",
+  "file": "https://github.com/bibek-cse/RadheVani/releases/download/shorts/har_subah_naya_mauka.mp4",
   "date": "2026-12-21",
   "cfg": {
    "pace": 3.6,
@@ -33,6 +33,27 @@
   "qa": {
    "lufs": -15.0,
    "seconds": 31.0
+  },
+  "sources": []
+ },
+ {
+  "id": "maa_ka_phone",
+  "title": "Maa Ka Phone Kabhi Mat Kaatna! ❤️🙏",
+  "head": "Maa ka phone\n*kabhi mat kaatna.",
+  "topic": "parents",
+  "file": "https://github.com/bibek-cse/RadheVani/releases/download/shorts/maa_ka_phone.mp4",
+  "date": "2026-12-21",
+  "cfg": {
+   "pace": 2.6,
+   "captions": "word",
+   "footage": "drawn",
+   "music": 0.12,
+   "voice": "off",
+   "highlight": "text"
+  },
+  "qa": {
+   "lufs": -15.0,
+   "seconds": 23.0
   },
   "sources": []
  }
