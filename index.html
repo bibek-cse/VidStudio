@@ -2,138 +2,274 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ShortsStudio · AI Video Editor</title>
-<meta name="description" content="Free offline video caption editor: speech to Hindi / Hinglish / English captions on the lower-middle of your video, then download.">
-<meta name="theme-color" content="#0d0d10">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>ShortsStudio · Mobile video editor</title>
+<meta name="description" content="Edit vertical videos, caption speech on your device and create animated explainers.">
+<meta name="theme-color" content="#101114">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10.1">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
+<div id="shell">
 <header>
-  <b><img src="logo.svg" alt=""><span>Shorts<span class="y">Studio</span></span></b>
-  <span class="pill" id="offline">Offline-ready</span>
+  <div class="brand"><img src="logo.svg" alt="ShortsStudio"><span>Shorts<b>Studio</b></span></div>
+  <nav class="modes" aria-label="Workspace">
+    <button id="editMode" aria-pressed="true">Video<span> editor</span></button>
+    <button id="storyMode" aria-pressed="false"><i data-icon="stars"></i>AI explainer</button>
+  </nav>
+  <div class="actions">
+    <button id="compact" class="icon" aria-pressed="false" aria-label="Compact workspace" title="Compact workspace"><i data-icon="phone"></i></button>
+    <button id="offline" aria-label="Offline setup" title="Offline setup"><i data-icon="cloud"></i><span>Offline setup</span></button>
+    <button id="publish" class="primary">Export<i data-icon="export"></i></button>
+  </div>
 </header>
-<div style="text-align:center;font-size:11px;color:#a5a9b7;padding:4px">ShortsStudio · v10.1</div>
-
-<nav class="modes"><button id="editMode" aria-pressed="true">Edit video</button><button id="storyMode" aria-pressed="false">✦ AI explainer</button></nav>
+<main id="editor">
+  <nav class="rail" aria-label="Video tools">
+    <button data-page="import" aria-pressed="true"><i data-icon="media"></i>Media</button>
+    <button data-page="trim"><i data-icon="cut"></i>Trim</button>
+    <button data-page="ai"><i data-icon="stars"></i>AI tools</button>
+    <button data-page="captions"><i data-icon="cc"></i>Captions</button>
+    <button data-page="customize"><i data-icon="sliders"></i>Style</button>
+    <button data-page="audio"><i data-icon="music"></i>Audio</button>
+  </nav>
+  <section class="stage" aria-label="Video preview">
+    <div class="monitor">
+      <div class="tag" id="clipName">Sample</div>
+      <button class="icon expand" aria-label="Expand preview" title="Expand preview"><i data-icon="expand"></i></button>
+      <canvas width="360" height="640" id="canvas" aria-label="Video canvas. Drag a caption to move it."></canvas>
+      <div class="ratio">9:16</div>
+    </div>
+    <div class="transport">
+      <div class="pair"><button id="undo" class="icon" disabled aria-label="Undo" title="Undo"><i data-icon="undo"></i></button><button id="redo" class="icon" disabled aria-label="Redo" title="Redo"><i data-icon="redo"></i></button></div>
+      <div class="pair center"><button id="back" class="icon" aria-label="Back one second"><i data-icon="back"></i></button>
+        <button id="play" class="play" aria-label="Play" disabled><i data-icon="play"></i></button>
+        <button id="next" class="icon" aria-label="Forward one second"><i data-icon="forward"></i></button></div>
+      <span class="clock"><b id="time">0:00</b> / <span id="length">0:00</span></span>
+    </div>
+    <div class="timeline">
+      <canvas id="strip" width="960" height="64" aria-hidden="true"></canvas>
+      <div id="selection"></div><div id="needle"></div>
+      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Video timeline">
+    </div>
+  </section>
+  <section class="panel">
+    <section id="import" class="page">
+      <h2>Media</h2>
+      <label id="drop" class="pick" tabindex="0" role="button">
+        <input type="file" id="file" accept="video/*" hidden>
+        <i data-icon="upload"></i><strong>Choose a video</strong><small>From your device · MP4, MOV or WebM</small>
+      </label>
+      <div class="url"><i data-icon="link"></i><input id="sourceUrl" type="url" aria-label="Video link" placeholder="Paste a video link"><button id="loadSourceUrl" aria-label="Load video link"><i data-icon="arrow"></i></button></div>
+      <p id="sourceUrlStatus" role="status">Direct files open for editing. YouTube and Facebook links open as references.</p>
+      <iframe id="sourceEmbed" title="YouTube preview" hidden allowfullscreen></iframe>
+      <h3>Quick styles</h3>
+      <div class="presets" id="looks">
+        <button data-look="cinematic"><span>Wild</span>Cinematic</button>
+        <button data-look="spiritual"><span>Calm</span>Spiritual</button>
+        <button data-look="documentary"><span>NEWS</span>News</button>
+      </div>
+      <p id="starter">Try a style on the sample or choose your own video.</p>
+      <details><summary>Project files</summary>
+        <p>Save edits, tracking and captions as JSON. Reopen the same video before restoring edits. Music files stay on your device.</p>
+        <div class="row"><button id="projectSave">Save edits</button><label class="button" tabindex="0" role="button">Open edits<input type="file" id="projectOpen" accept=".json" hidden></label></div>
+        <button id="demo">Reopen sample</button>
+      </details>
+    </section>
+    <section class="page" id="trim" hidden>
+      <h2>Trim</h2>
+      <div class="line"><strong id="cutLength">Full clip</strong><button class="subtle" id="resetTrim">Reset trim</button></div>
+      <div class="row">
+        <label>Start (s)<input id="trimStart" type="number" min="0" step=".01" value="0" inputmode="decimal"></label>
+        <label>End (s)<input id="trimEnd" type="number" min="0" step=".01" placeholder="End" inputmode="decimal"></label>
+      </div>
+      <div class="row"><button id="setStart">Set start here</button><button id="setEnd">Set end here</button></div>
+      <p>Drag the filmstrip to a frame, then set the start or end. The yellow range is what you export.</p>
+      <button id="playCut"><i data-icon="play"></i>Play selection</button>
+      <h3>Quick trim</h3>
+      <button id="quiet"><i data-icon="wave"></i>Trim quiet edges</button>
+      <p id="quietStatus">Detect low volume at the start and end. Leaves a small buffer around speech.</p>
+      <button data-goto="ai"><i data-icon="stars"></i>Find a spoken highlight</button>
+    </section>
+    <section class="page" id="ai" hidden>
+      <h2>AI tools</h2>
+      <div class="line"><strong>Speech editor</strong><button class="subtle" id="setup">Model setup</button></div>
+      <div class="row">
+        <label>Speech<select id="lang"><option value="">Auto</option><option value="hindi">Hindi</option><option value="bengali">Bengali</option><option value="english">English</option></select></label>
+        <label>Captions<select id="script"><option value="native">Original</option><option value="hinglish">Hinglish</option><option value="english">To English</option></select></label>
+      </div>
+      <label>Whisper model<select id="model"><option value="Xenova/whisper-tiny">Tiny · ~40 MB · mobile</option><option value="Xenova/whisper-base">Base · ~80 MB</option><option value="Xenova/whisper-small">Small · ~250 MB</option></select></label>
+      <button id="transcribe" class="primary" disabled><i data-icon="stars"></i>Generate captions</button>
+      <p>Transcribe your selection on this device. Replaces captions inside the selection. First use downloads the model.</p>
+      <div class="progress" id="progress" role="status" hidden><i></i><span></span></div>
+      <button id="cancelAI" hidden>Cancel</button>
+      <h3>Find highlights</h3>
+      <div class="row">
+        <select id="target" aria-label="Target clip length"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select>
+        <button id="suggest">Find clips</button>
+      </div>
+      <p>Ranks captioned moments by speech density, opening words and sentence endings. Tap a result to trim.</p>
+      <div id="results" role="status"></div>
+      <button id="smart"><i data-icon="motion"></i>Sync zoom &amp; music to speech</button>
+      <p id="smartStatus">Add a gentle push at phrase changes and lower backing music during captions.</p>
+      <h3>Auto framing</h3>
+      <button id="track"><i data-icon="focus"></i>Follow a face</button>
+      <p id="trackStatus" role="status">Keep the largest detected face centred in the vertical crop. Downloads a face detector on first use.</p>
+      <button id="cancelTrack" hidden>Cancel scan</button><button id="clearTrack" hidden>Remove tracking</button>
+      <details>
+        <summary>Match a reference video</summary>
+        <div class="url"><i data-icon="link"></i><input id="refUrl" type="url" placeholder="Reference link" aria-label="Reference link"><button id="loadRefUrl" aria-label="Load reference link"><i data-icon="arrow"></i></button></div>
+        <p id="refUrlStatus">Use an authorized file or direct URL for analysis.</p>
+        <iframe id="refEmbed" title="YouTube reference" hidden allowfullscreen></iframe>
+        <label>Reference file<input type="file" id="reference" accept="video/*"></label>
+        <p id="refStatus" role="status">Estimate brightness, motion and scene changes on this device.</p>
+        <button id="applyReference" disabled>Apply suggested style</button>
+      </details>
+    </section>
+    <section class="page" id="captions" hidden>
+      <h2>Captions</h2>
+      <div class="row"><button data-goto="ai" class="primary"><i data-icon="stars"></i>Auto caption</button><button id="addCue">+ Add text</button></div>
+      <p>Tap a line to edit it. Drag captions up or down in the preview. Prefix a word with * for emphasis.</p>
+      <div id="cues"></div>
+      <h3>Appearance</h3>
+      <div class="row">
+        <label>Animation<select id="style"><option value="pop">Karaoke</option><option value="word">Reveal</option><option value="line">Whole line</option></select></label>
+        <label>Font<select id="typeface"><option value="bold">Bold</option><option value="head">Heavy</option><option value="serif">Italic</option></select></label>
+      </div>
+      <div class="swatches" id="colors"><input type="color" id="accent" aria-label="Custom accent" value="#ffdc49"></div>
+      <label>Size <input id="size" type="range" min="30" max="88" value="58"></label>
+      <label>Height <input id="pos" type="range" min="18" max="88" value="69"></label>
+      <label class="check"><input type="checkbox" id="plate">Dark caption background</label>
+      <div class="row"><label>Words per AI caption<select id="wpc"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <button id="regroup">Regroup words</button></div>
+      <label class="check"><input type="checkbox" id="autoHi" checked>Emphasize key words when grouping</label>
+      <button id="srt" disabled>Save subtitles · SRT</button>
+    </section>
+    <section class="page" id="customize" hidden>
+      <h2>Style</h2>
+      <div id="styleLooks" class="presets"></div>
+      <div class="row">
+        <label>Frame<select id="layout"><option value="fill">Full screen</option><option value="card">Inset card</option></select></label>
+        <label>Colour<select id="grade"><option value="none">Original</option><option value="warm">Warm</option><option value="cinema">Cinema</option><option value="mono">B&amp;W</option><option value="vivid">Vivid</option></select></label>
+      </div>
+      <label>Horizontal crop<input id="pan" type="range" min="0" max="100" value="50"></label>
+      <label>Zoom intensity<input id="zoom" type="range" min="0" max="20" value="0"></label>
+      <label class="check"><input type="checkbox" id="punch">Sync zoom to caption changes</label>
+      <h3>Text &amp; branding</h3>
+      <label>Headline<input id="headline" maxlength="85" placeholder="AI is changing *everything"></label>
+      <label>Credit<input id="credit" maxlength="70" placeholder="@OriginalCreator"></label>
+      <label>Watermark<input id="mark" maxlength="50" placeholder="@YourChannel"></label>
+      <details><summary>Credit from YouTube</summary><label>Source link<input id="yt" type="url" placeholder="https://youtube.com/shorts/…"></label><p>Clear the credit before using a new link.</p></details>
+      <button id="resetLook">Reset visual settings</button>
+    </section>
+    <section class="page" id="audio" hidden>
+      <h2>Audio</h2>
+      <label>Original volume<input id="voiceVol" type="range" min="0" max="1.5" step="0.05" value="1"></label>
+      <label class="check"><input type="checkbox" id="focusVoice">Voice focus</label>
+      <p>Reduce low rumble and balance loud and quiet speech with compression.</p>
+      <h3>Backing track</h3>
+      <label class="check"><input type="checkbox" id="music">Play background music</label>
+      <label>Music volume<input id="musicVol" type="range" min="0" max="0.5" step="0.01" value="0.12"></label>
+      <label class="check"><input type="checkbox" id="duck">Lower music during captions</label>
+      <label class="button" role="button" tabindex="0"><i data-icon="music"></i>Choose music<input id="musicFile" type="file" accept="audio/*" hidden></label>
+      <p id="musicStatus">Built-in instrumental · Evening</p><button id="originalMusic" hidden>Use built-in music</button>
+    </section>
+    <section class="page" id="output" hidden>
+      <h2>Export video</h2>
+      <p id="exportSummary"></p>
+      <label>Quality<select id="resolution"><option value="720">720 × 1280 · Mobile</option><option value="1080">1080 × 1920 · Full HD</option></select></label>
+      <button id="export" class="primary" disabled><i data-icon="export"></i>Render video</button>
+      <div class="progress" id="exportProgress" role="status" hidden><i></i><span></span></div>
+      <button id="cancelExport" hidden>Cancel export</button>
+      <a id="download" class="primary button" hidden>Download</a>
+      <p>Export runs in real time. Keep this tab visible. WebM or MP4 depends on your browser.</p>
+      <details><summary>Optional online tools</summary><p>Opens external sites. Your clips stay here.</p><div id="external"></div></details>
+    </section>
+  </section>
+</main>
 <main id="story" hidden>
-<section class="stage">
-<div class="previewLabel">Animation <small id="clock"></small></div>
-<div class="screen"><canvas id="toon" width="1080" height="1920"></canvas></div>
-<div class="transport"><button id="watch">Play</button><input type="range" aria-label="Scene timeline" id="scrub" min="0" max="1" step=".001" value="0"></div>
-</section>
-<section class="panel">
-<section class="step"><h2>Make an animated explainer</h2>
-<p class="hint">Start with the example or write your own story. Each line becomes a scene. Use | to separate the headline from the spoken line.</p>
-<label>Scene script<textarea rows="11" id="storyText" maxlength="4000" spellcheck="true">A perfect citation? | An AI chatbot gives you a research paper. The title looks perfect.
+  <nav class="rail" aria-label="Animation tools">
+    <button data-page="scriptPage" aria-pressed="true"><i data-icon="text"></i>Script</button>
+    <button data-page="scenePage"><i data-icon="media"></i>Scenes</button>
+    <button data-page="designPage"><i data-icon="sliders"></i>Style</button>
+    <button data-page="voicePage"><i data-icon="music"></i>Audio</button>
+  </nav>
+  <section class="stage" aria-label="Explainer preview">
+    <div class="monitor">
+      <div class="tag" id="sceneNumber">Scene 1</div>
+      <button class="icon expand" aria-label="Expand preview"><i data-icon="expand"></i></button>
+      <canvas id="toon" width="360" height="640" aria-label="Animation canvas"></canvas>
+      <div class="ratio">9:16</div>
+    </div>
+    <div class="transport">
+      <div class="pair"><button id="storyUndo" class="icon" aria-label="Undo script edit" disabled><i data-icon="undo"></i></button><button id="storyRedo" class="icon" aria-label="Redo script edit" disabled><i data-icon="redo"></i></button></div>
+      <div class="pair center"><button id="prevScene" class="icon" aria-label="Previous scene"><i data-icon="back"></i></button><button id="watch" class="play" aria-label="Play"><i data-icon="play"></i></button><button id="nextScene" class="icon" aria-label="Next scene"><i data-icon="forward"></i></button></div>
+      <span id="clock" class="clock"></span>
+    </div>
+    <div class="timeline">
+      <div id="sceneStrip"></div><div id="storyNeedle"></div>
+      <input type="range" aria-label="Scene timeline" id="scrub" min="0" max="1" step=".0001" value="0">
+    </div>
+  </section>
+  <section class="panel">
+    <section id="scriptPage" class="page">
+      <h2>AI explainer</h2>
+      <p>Turn a script into animated scenes. Write one scene per line, with a | between the headline and narration.</p>
+      <label>Scene script<textarea rows="11" id="storyText" maxlength="4000" spellcheck="true">A perfect citation? | An AI chatbot gives you a research paper. The title looks perfect.
 All the right details | There are authors, a journal, and even a page number.
 One small problem | You search for the paper. There is no matching record.
 Why it happens | A language model can predict a convincing citation without checking a database.
 Check the evidence | Look up the title on the publisher site. Match the authors and read the paper.
 What would you do? | Would you cite the answer immediately, or check the original study first?</textarea></label>
-<label>Source or channel credit<input id="byline" maxlength="70" value="News In Shorts · AI explained"></label>
-<p class="hint">Local animation templates use your words. Check claims and sources before posting.</p>
-</section>
-<section class="step"><h2>Sound &amp; export</h2>
-<label>Optional voice track, including Diya<input type="file" id="narration" accept="audio/*"></label>
-<button id="removeVoice" hidden>Remove voice</button>
-<p class="hint" id="voiceInfo">Without a recording, the movie plays silently. Caption timing is estimated from word count.</p>
-<button id="renderStory" class="primary">Export animation · 1080 × 1920</button>
-<p id="storyStatus" role="status" class="hint">Keep this tab visible during export.</p>
-<a id="movie" hidden class="primary">Download animation</a>
-</section></section></main>
-<main id="editor">
-  <section class="stage"><div class="previewLabel"><span>Preview</span><small>9:16 · Shorts</small></div>
-    <div class="screen">
-      <canvas id="canvas" width="720" height="1280"></canvas>
-      <label class="drop" id="drop">
-        <input type="file" id="file" accept="video/*" hidden>
-        <span>＋</span><b>Choose a video</b><small>from your phone or computer</small>
-      </label>
-    </div>
-    <div class="transport" id="transport" hidden>
-      <button id="play" aria-label="Play">▶</button>
-      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek">
-      <span id="time">0:00</span>
-    </div>
+      <div class="row"><button id="clearScript">Clear script</button><button data-goto="scenePage" class="primary">Edit scenes</button></div>
+      <p>Local animation templates use your words. Add your own voice in Audio and verify claims before posting.</p>
+    </section>
+    <section id="scenePage" class="page" hidden>
+      <h2>Scenes</h2>
+      <p>Tap a scene to preview it. Choose a different illustration for each line.</p>
+      <div id="sceneList"></div><button id="newScene">+ Add scene</button>
+    </section>
+    <section id="designPage" class="page" hidden>
+      <h2>Animation style</h2>
+      <label>Theme<select id="theme"><option value="night">City lights</option><option value="ocean">Lagoon</option><option value="plum">Orchid</option></select></label>
+      <label>Highlight colour<input type="color" id="storyAccent" value="#ffda50"></label>
+      <label>Caption height<input type="range" id="storyPos" min="55" max="78" value="70"></label>
+      <label>Source or channel credit<input id="byline" maxlength="70" value="News In Shorts · AI explained"></label>
+      <label>Reading speed (words per minute)<input type="range" id="readSpeed" min="90" max="210" step="5" value="145"></label>
+      <p>A voice recording sets the duration when attached.</p>
+    </section>
+    <section class="page" id="voicePage" hidden>
+      <h2>Voiceover</h2>
+      <label class="button" role="button" tabindex="0">Choose voice track<input type="file" id="narration" accept="audio/*" hidden></label>
+      <button id="removeVoice" hidden>Remove voice</button>
+      <p id="voiceInfo">Add a recording such as Diya or export a silent animation. Caption timing is estimated from word count.</p>
+    </section>
+    <section class="page" id="storyOut" hidden>
+      <h2>Export animation</h2>
+      <p id="storySummary"></p>
+      <label>Quality<select id="storyRes"><option value="720">720 × 1280 · Mobile</option><option value="1080">1080 × 1920 · Full HD</option></select></label>
+      <button id="renderStory" class="primary"><i data-icon="export"></i>Render animation</button>
+      <p id="storyStatus" role="status">Keep this tab visible during export.</p>
+      <button id="stopStory" hidden>Cancel export</button>
+      <a id="movie" hidden class="primary button">Download animation</a>
+    </section>
   </section>
-
-  <section class="panel">
-<nav class="steps" aria-label="Editing steps"><a href="#import">01 Import</a><a href="#ai">02 AI edit</a><a href="#customize">03 Style</a><a href="#output">04 Export</a></nav><section class="step" id="import"><h2>Import video</h2><p class="hint">Upload using the preview or paste a video link below.</p><label class="fileAction" for="file">Choose / replace video</label><label>Original video link<input id="sourceUrl" type="url" placeholder="https://…"></label><button id="loadSourceUrl">Load video link</button><p class="hint" id="sourceUrlStatus">Direct video files, YouTube previews or Facebook Reel links.</p><iframe id="sourceEmbed" title="YouTube preview" hidden style="width:100%;aspect-ratio:16/9;border:0" allowfullscreen></iframe>
-      </section><section class="step" id="ai"><h2>AI edit</h2><details open>
-      <summary>Auto captions · Offline AI</summary>
-      <div class="row">
-        <label>Model
-          <select id="model">
-            <option value="Xenova/whisper-tiny">Tiny · 40 MB · fastest</option>
-            <option value="Xenova/whisper-base" selected>Base · 80 MB · better</option>
-            <option value="Xenova/whisper-small">Small · 250 MB · best Hindi (slow download)</option>
-          </select>
-        </label>
-        <label>Speech
-          <select id="lang"><option value="hindi">Hindi</option><option value="english">English</option><option value="">Auto</option></select>
-        </label>
-        <label>Captions in
-          <select id="script"><option value="hinglish">Hinglish (Roman)</option><option value="hindi">हिन्दी</option><option value="english">English (translate)</option></select>
-        </label>
-      </div>
-      <button id="transcribe" class="primary" disabled>✨ Generate captions</button>
-      <div class="progress" id="progress" hidden><i></i><span></span></div>
-      <p class="hint">First use downloads the model once; after that it works without internet. Nothing is uploaded.</p>
-    </details><details><summary>Match a reference video</summary><label>Reference video link<input id="refUrl" type="url" placeholder="https://…"></label><button id="loadRefUrl">Load video link</button><p class="hint" id="refUrlStatus">Direct video files, YouTube previews or Facebook Reel links.</p><iframe id="refEmbed" title="YouTube preview" hidden style="width:100%;aspect-ratio:16/9;border:0" allowfullscreen></iframe><label>Reference video (MP4 or WebM)<input type="file" id="reference" accept="video/*"></label><pre id="refStatus" style="white-space:pre-wrap">Analyse aspect ratio, brightness and estimated scene changes on this device.</pre><button id="applyReference" disabled>Apply suggested style</button><p class="hint">Frame statistics are heuristic; captions, music and transitions are not automatically copied.</p><button id="projectSave">Save project settings and captions (JSON)</button></details></section><section class="step" id="customize"><h2>Customize</h2><details><summary>Video style & branding</summary><label>Editing preset <select id="preset"><option value="custom">Custom</option><option value="spiritual">Spiritual / motivational</option><option value="documentary">News / documentary</option><option value="cinematic">Cinematic Shorts</option></select></label>
-      <div class="row"><label>Colour grade <select id="grade"><option value="none">Original</option><option value="warm">Warm</option><option value="cinema">Cinematic</option></select></label><label>Smooth zoom (%) <input id="zoom" type="range" min="0" max="15" value="0"></label></div>
-      <p class="hint">Colour grade and zoom apply to full-screen layout.</p>
-      <label>YouTube link (for the credit line)
-        <input id="yt" type="url" placeholder="https://youtube.com/shorts/…">
-      </label>
-      <p class="hint">Videos are loaded from your device. Only use footage you have the right to edit and post.</p>
-      <div class="row">
-        <label>Layout
-          <select id="layout"><option value="fill">Full screen 9:16</option><option value="card">Card (Jaspal style)</option></select>
-        </label>
-        <label>Trim start <input id="trimStart" type="number" min="0" step="0.1" value="0"></label>
-        <label>Trim end <input id="trimEnd" type="number" min="0" step="0.1" placeholder="end"></label>
-      </div>
-      <label>Headline (top) — put * before the words to highlight
-        <input id="headline" placeholder="Phone ya *bachpan?">
-      </label>
-      <label>Credit <input id="credit" placeholder="Credit: @BhajanMarg"></label>
-      <label>Watermark <input id="mark" value="@12bibekdas"></label>
-    </details><details>
-      <summary>Caption styling</summary>
-      <div class="row">
-        <label>Style <select id="style"><option value="word">Word by word</option><option value="line">Whole line</option></select></label>
-        <label>Words per caption <input id="wpc" type="number" min="1" max="6" value="3"></label>
-        <label>Size <input id="size" type="range" min="34" max="80" value="54"></label>
-        <label>Height <input id="pos" type="range" min="45" max="85" value="66"></label>
-      </div>
-      <label>Caption highlight <input id="accent" type="color" value="#ffd400"></label>
-      <label class="check"><input type="checkbox" id="autoHi" checked> Highlight one key word in yellow</label>
-      <div id="cues" class="cues"><p class="hint">Captions appear here. Tap text to edit; *word = yellow.</p></div>
-      <div class="row">
-        <button id="addCue">＋ Caption at playhead</button>
-        <button id="srt" disabled>⤓ SRT</button>
-      </div>
-    </details><details>
-      <summary>Music & audio</summary>
-      <label>Upload licensed background music <input id="musicFile" type="file" accept="audio/*"></label><p class="hint" id="musicStatus">Optional: choose your own music.</p>
-      <label class="check"><input type="checkbox" id="music"> Add soft instrumental (ShortsStudio original)</label>
-      <label>Music level <input id="musicVol" type="range" min="0" max="0.5" step="0.01" value="0.12"></label>
-      <label>Voice level <input id="voiceVol" type="range" min="0" max="1.5" step="0.05" value="1"></label>
-    </details></section><section class="step" id="output"><h2>Export</h2><label>Export resolution<select id="resolution"><option value="720">720 × 1280 (mobile)</option><option value="1080">1080 × 1920 (Full HD)</option></select></label><button id="export" class="primary big" disabled>⤓ Export & download video</button>
-    <div class="progress" id="exportProgress" hidden><i></i><span></span></div>
-    <a id="download" class="primary big ok" hidden>Download</a>
-    <p class="hint" id="exportHint">Export plays the video once in real time (keep this tab open). MP4 where your browser supports it, otherwise WebM.</p>
-<details><summary>Optional external tools</summary><p class="hint">Optional online tools. These links open external services; no accounts or APIs are connected automatically.</p><p><a href="https://runwayml.com/" target="_blank" rel="noopener">Runway — video enhancement</a></p><p><a href="https://vidiq.com/" target="_blank" rel="noopener">vidIQ — reference analysis</a></p><p><a href="https://github.com/m-bain/whisperX" target="_blank" rel="noopener">WhisperX — desktop alignment</a> · <a href="https://ffmpeg.org/" target="_blank" rel="noopener">FFmpeg</a> · <a href="https://www.remotion.dev/" target="_blank" rel="noopener">Remotion</a></p><p><a href="https://elevenlabs.io/" target="_blank" rel="noopener">ElevenLabs</a> · <a href="https://www.pexels.com/videos/" target="_blank" rel="noopener">Pexels</a> · <a href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio</a></p></details></section>  </section>
 </main>
-
-<video id="video" playsinline preload="auto" crossorigin="anonymous" hidden></video>
-<script type="module" src="app.js?v=10.1"></script>
+</div>
+<dialog id="setupDialog">
+  <div class="line"><h2>Offline setup</h2><button class="icon" aria-label="Close" id="closeSetup"><i data-icon="close"></i></button></div>
+  <p id="appState" role="status">Checking local files…</p>
+  <h3>AI downloads</h3><p>Prepare these once on Wi-Fi. Processing happens on your device. Your browser may clear saved files when storage runs low.</p>
+  <div id="models"></div>
+  <p id="modelStatus" role="status"></p>
+  <button id="stopSetup" hidden>Cancel download</button>
+  <h3>Install on your phone</h3>
+  <p>Use Install app or Add to Home Screen in your browser menu. On iPhone, open Share in Safari.</p>
+  <p>ShortsStudio · v11</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<video id="video" playsinline preload="auto" hidden></video>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>
-

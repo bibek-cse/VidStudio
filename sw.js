@@ -1,32 +1,42 @@
-// Offline support: app files cache-first; the AI library and fonts are cached after first use.
-// (Whisper model files are cached separately by transformers.js in the browser cache.)
-const CACHE = "shortsstudio-v101";
-const SHELL = ["./", "index.html", "style.css", "app.js", "worker.js", "translit.js", "evening.mp3", "manifest.json",
-  "logo.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "fonts/Montserrat.ttf", "fonts/Inter-ExtraBold.otf", "fonts/Lora-Italic.ttf"];
-const RUNTIME = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
-
-self.addEventListener("install", e => e.waitUntil(caches.open(CACHE)
-  .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))   // bypass the HTTP cache so updates land at once
-  .then(() => self.skipWaiting())));
-self.addEventListener("activate", e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k !== CACHE && /^shortsstudio-v[0-9]+$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  const shell = SHELL.some(path => new URL(path, self.registration.scope).pathname === url.pathname) && url.origin === location.origin;
-  if (!shell && !RUNTIME.includes(url.hostname)) return;
-  e.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const key = shell ? url.origin + url.pathname : e.request;
-    const hit = await cache.match(key);
-    if (!shell && hit) return hit;
-    try {
-      const response = await fetch(e.request);
-      if (response.ok && response.status !== 206) await cache.put(key, response.clone()).catch(() => {});
-      return response.status >= 500 && hit ? hit : response;
-    } catch (error) {
-      if (hit) return hit;
-      throw error;
-    }
+// Keep AI runtime files across editor releases. Transformers.js stores model
+// weights separately. Never intercept arbitrary source links or user footage.
+const CACHE = "shortsstudio-v11";
+const RUNTIME = "shortsstudio-runtime-v1";
+const SHELL = ["./", "index.html", "style.css", "app.js", "worker.js", "translit.js",
+  "evening.mp3", "manifest.json", "logo.svg", "icons/preview.mp4", "icons/icon-192.png",
+  "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
+  "fonts/Montserrat.ttf", "fonts/Inter-ExtraBold.otf", "fonts/Lora-Italic.ttf"];
+const files = new Set(SHELL.map(file=>new URL(file,self.registration.scope).href));
+self.addEventListener("install", event => event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll([...files].map(url=>new Request(url,{cache:"reload"})));
+  await self.skipWaiting();
+})()));
+self.addEventListener("activate", event=>event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k!==CACHE&&/^shortsstudio-v\d+$/.test(k)).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener("fetch",event=>{
+  const request=event.request;
+  if(request.method!=="GET"||request.headers.has("range"))return;
+  const url=new URL(request.url),path=url.origin+url.pathname;
+  const shell=files.has(path);
+  const dependency=url.protocol==="https:"&&(
+    (url.hostname==="cdn.jsdelivr.net"&&/^\/npm\/(?:@huggingface\/transformers@|@mediapipe\/tasks-vision@|onnxruntime-web@)/.test(url.pathname))||
+    (url.hostname==="storage.googleapis.com"&&url.pathname.startsWith("/mediapipe-models/face_detector/"))
+  );
+  if(!shell&&!dependency)return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(shell?CACHE:RUNTIME),key=shell?path:request;
+    const hit=await cache.match(key);
+    if(hit&&(dependency||request.mode!=="navigate"&&(!url.search||url.search==="?v=11")))return hit;
+    try{
+      const response=await fetch(request);
+      if(response.ok||(!shell&&response.type==="opaque"&&request.destination==="script")){
+        await cache.put(key,response.clone()).catch(()=>{});
+      }
+      return response.status>=500&&hit?hit:response;
+    }catch(e){if(hit)return hit;throw e}
   })());
 });

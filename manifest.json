@@ -1,12 +1,12 @@
 {
   "name": "ShortsStudio — AI Video Editor",
   "short_name": "ShortsStudio",
-  "description": "Turn speech into Hindi, Hinglish or English captions on the lower-middle of your video, offline, then download.",
+  "description": "Edit, caption and reframe Shorts on your device, or animate a script.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0d10",
-  "theme_color": "#0d0d10",
+  "background_color": "#101114",
+  "theme_color": "#101114",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -30,5 +30,15 @@
       "type": "image/svg+xml"
     }
   ],
-  "id": "vidstudio"
+  "id": "vidstudio",
+  "shortcuts": [
+    {
+      "name": "Video editor",
+      "url": "./"
+    },
+    {
+      "name": "AI explainer",
+      "url": "./#explainer"
+    }
+  ]
 }

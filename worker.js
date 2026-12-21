@@ -11,9 +11,10 @@ env.useBrowserCache = true;
 let asr = null, loaded = "";
 
 self.onmessage = async ({ data }) => {
-  if (data.type !== "run") return;
+  if (!["run","prepare"].includes(data.type)) return;
   try {
     if (!asr || loaded !== data.model) {
+      if(asr){await asr.dispose();asr=null;loaded=""}
       self.postMessage({ type: "status", text: "Loading model (first time downloads, then works offline)…" });
       asr = await pipeline("automatic-speech-recognition", data.model, {
         dtype: "q8",
@@ -24,6 +25,7 @@ self.onmessage = async ({ data }) => {
       });
       loaded = data.model;
     }
+    if(data.type==="prepare"){self.postMessage({type:"done"});return}
     self.postMessage({ type: "status", text: "Listening… (runs on this device)" });
     const out = await asr(data.audio, {
       language: data.language || null,
@@ -37,3 +39,4 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ type: "error", text: String(err && err.message || err) });
   }
 };
+
