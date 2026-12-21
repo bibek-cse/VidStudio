@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T10:41:57+00:00",
+ "updated": "2026-12-21T10:42:49+00:00",
  "channels": {
   "me": {
    "name": "Bibek Das",
@@ -17,10 +17,10 @@
    "published": "2026-12-21T10:32:51+00:00",
    "short": true,
    "link": "https://www.youtube.com/shorts/3FnMqv3Tt1Q",
-   "views": 709,
+   "views": 803,
    "src": "bm",
    "topics": [
-    "bhakti"
+    "youth"
    ]
   },
   {
@@ -31,9 +31,7 @@
    "link": "https://www.youtube.com/watch?v=yLp6OvnfrCs",
    "views": 35920,
    "src": "bm",
-   "topics": [
-    "bhakti"
-   ]
+   "topics": []
   },
   {
    "id": "9bjRvZ37CbM",
@@ -44,7 +42,7 @@
    "views": 31329,
    "src": "bm",
    "topics": [
-    "bhakti"
+    "karma"
    ]
   },
   {
@@ -55,9 +53,7 @@
    "link": "https://www.youtube.com/shorts/NUEWB38h2FE",
    "views": 78623,
    "src": "bm",
-   "topics": [
-    "bhakti"
-   ]
+   "topics": []
   },
   {
    "id": "9ARF5TwxzNE",
@@ -75,10 +71,10 @@
    "published": "2026-12-20T11:24:33+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=cVRGCVqda3o",
-   "views": 108121,
+   "views": 108287,
    "src": "bm",
    "topics": [
-    "bhakti"
+    "mind"
    ]
   },
   {
@@ -90,7 +86,7 @@
    "views": 79959,
    "src": "bm",
    "topics": [
-    "bhakti"
+    "karma"
    ]
   },
   {
@@ -133,10 +129,10 @@
    "published": "2026-12-19T05:19:57+00:00",
    "short": false,
    "link": "https://www.youtube.com/watch?v=kPKN2F_1Me8",
-   "views": 86085,
+   "views": 86116,
    "src": "bm",
    "topics": [
-    "bhakti"
+    "karma"
    ]
   },
   {
@@ -169,9 +165,7 @@
    "link": "https://www.youtube.com/shorts/cGPMwKBob14",
    "views": 358535,
    "src": "bm",
-   "topics": [
-    "bhakti"
-   ]
+   "topics": []
   },
   {
    "id": "tH6O9bceA14",
@@ -181,8 +175,178 @@
    "link": "https://www.youtube.com/shorts/tH6O9bceA14",
    "views": 83850,
    "src": "bm",
+   "topics": []
+  },
+  {
+   "id": "0YzNXV5WzeI",
+   "title": "बिना पूजा-पाठ के उपासक की सबसे बड़ी साधना क्या है? Bhajan Marg",
+   "published": "2026-12-18T04:45:54+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=0YzNXV5WzeI",
+   "views": 136170,
+   "src": "bm",
+   "topics": []
+  },
+  {
+   "id": "rtCn27vzo6Y",
+   "title": "पूज्य महाराज जी का गर्विली शरण और प्यारी शरण के प्रति स्नेह - 18.12.26",
+   "published": "2026-12-17T23:34:45+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=rtCn27vzo6Y",
+   "views": 1084237,
+   "src": "bm",
+   "topics": [
+    "love",
+    "bhakti"
+   ]
+  },
+  {
+   "id": "ObTVkxSWqJg",
+   "title": "#1471 Ekantik Vartalaap & Darshan/Shri Hit Premanand Govind Sharan Ji",
+   "published": "2026-12-17T14:04:52+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=ObTVkxSWqJg",
+   "views": 406104,
+   "src": "bm",
+   "topics": []
+  },
+  {
+   "id": "ZTpNpZe4LIs",
+   "title": "सब कुछ भगवान पर छोड़कर तो देखो #premanandjimaharaj #bhajanmarg",
+   "published": "2026-12-17T12:46:02+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/ZTpNpZe4LIs",
+   "views": 96925,
+   "src": "bm",
    "topics": [
     "bhakti"
+   ]
+  },
+  {
+   "id": "EMkHi87a8BQ",
+   "title": "भगवान को पाने का सबसे सरल मार्ग क्या है? Bhajan Marg",
+   "published": "2026-12-17T11:38:52+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=EMkHi87a8BQ",
+   "views": 109010,
+   "src": "bm",
+   "topics": [
+    "bhakti"
+   ]
+  },
+  {
+   "id": "UM_L6XGrGN8",
+   "title": "कलियुग के बुरे प्रभाव और दोषों से कैसे बचें? #premanandjimaharaj #amWithPremanandMaharaj",
+   "published": "2026-12-17T10:45:56+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/UM_L6XGrGN8",
+   "views": 144942,
+   "src": "bm",
+   "topics": [
+    "karma"
+   ]
+  },
+  {
+   "id": "quNo5FmwTxs",
+   "title": "\"केवल एक भरोसो एक बल एक आस विश्वास\" | Bhajan Marg",
+   "published": "2026-12-17T04:53:56+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=quNo5FmwTxs",
+   "views": 80700,
+   "src": "bm",
+   "topics": []
+  },
+  {
+   "id": "SvOmi6lb3zw",
+   "title": "जीवन से भागना समाधान नहीं है! #premanandjimaharaj #amWithPremanandMaharaj",
+   "published": "2026-12-16T14:45:12+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/SvOmi6lb3zw",
+   "views": 118598,
+   "src": "bm",
+   "topics": []
+  },
+  {
+   "id": "lKC2Xlct-m4",
+   "title": "#07 Yamuna Vihar Kunj Ekantik Vartalaap & Darshan/16-12-2026/ Shri Hit Premanand Govind Sharan Ji",
+   "published": "2026-12-16T14:01:14+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=lKC2Xlct-m4",
+   "views": 793533,
+   "src": "bm",
+   "topics": []
+  },
+  {
+   "id": "LM5ebngzZrY",
+   "title": "विश्वास के साथ नाम जपो, सब संभल जाएगा! Bhajan Marg",
+   "published": "2026-12-16T10:54:20+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=LM5ebngzZrY",
+   "views": 98097,
+   "src": "bm",
+   "topics": [
+    "naam"
+   ]
+  },
+  {
+   "id": "GATpxBiVwWY",
+   "title": "हर परिस्थिति में क्षमा करना उचित नहीं! #premanandjimaharaj #amWithPremanandMaharaj",
+   "published": "2026-12-16T10:31:35+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/GATpxBiVwWY",
+   "views": 128860,
+   "src": "bm",
+   "topics": [
+    "mind"
+   ]
+  },
+  {
+   "id": "f-RsW-jVDCk",
+   "title": "बच्चों ने ऐसा क्या सुनाया कि महाराज जी हँसने लगे? #premanandjimaharaj #amWithPremanandMaharaj",
+   "published": "2026-12-16T05:30:31+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/f-RsW-jVDCk",
+   "views": 317782,
+   "src": "bm",
+   "topics": [
+    "youth"
+   ]
+  },
+  {
+   "id": "WnBh9Sd7GGo",
+   "title": "बेटे का शरीर नष्ट करना क्या मेरा प्रारब्ध था? शरीर नष्ट करना भयंकर अपराध है। Bhajan Marg",
+   "published": "2026-12-16T04:41:19+00:00",
+   "short": false,
+   "link": "https://www.youtube.com/watch?v=WnBh9Sd7GGo",
+   "views": 255782,
+   "src": "bm",
+   "topics": [
+    "karma"
+   ]
+  },
+  {
+   "id": "vMrKDGsCtuw",
+   "title": "आखिर भगवान पर विश्वास क्यों नहीं होता? #premanandjimaharaj #amWithPremanandMaharaj",
+   "published": "2026-12-15T15:15:16+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/vMrKDGsCtuw",
+   "views": 146969,
+   "src": "bm",
+   "topics": [
+    "bhakti"
+   ]
+  },
+  {
+   "id": "USvWFm-jnWQ",
+   "title": "मन भागे तो भागने दो, नाम जप मत छोड़ो! #premanandjimaharaj #amWithPremanandMaharaj",
+   "published": "2026-12-15T10:25:01+00:00",
+   "short": true,
+   "link": "https://www.youtube.com/shorts/USvWFm-jnWQ",
+   "views": 173827,
+   "src": "bm",
+   "topics": [
+    "naam",
+    "mind"
    ]
   }
  ]
