@@ -654,7 +654,7 @@ function check(job){if(job.signal.aborted)throw Error("Cancelled.")}
 function speech(job,model,audio){
  return new Promise((resolve,reject)=>{
   job.reject=reject;
-  if(!worker)worker=new Worker("worker.js?v=11.2",{type:"module"});
+  if(!worker)worker=new Worker("worker.js?v=11.3",{type:"module"});
   worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null;reject(Error("Speech engine unavailable. Connect once to prepare it."))};
   const files={};
   worker.onmessage=({data})=>{
@@ -697,7 +697,10 @@ async function storeModel(job,id){
       failure=null;break
     }catch(e){failure=e}
    }
-   if(failure)throw Error("Could not save "+label+". "+failure.message+". Check your connection and device storage, then retry.")
+   if(failure){
+     if(failure.name==="QuotaExceededError")throw Error("Browser storage is full. Free space on your device, then retry. Online transcription is still available.");
+     throw Error("Could not save "+label+". Check your connection and retry.")
+   }
  }
 }
 async function faceModel(job){
@@ -758,7 +761,7 @@ async function runAI(kind,setup=false){
  }
  if(!setup&&!selectionOK())return toast("Select a video and a valid trim range.");
  if(setup&&(!shellReady||!window.caches)){
-  $("#modelStatus").textContent="Offline files are not ready. Connect and reopen this page first.";return
+  $("#modelStatus").textContent="Wait until the editor is saved, then retry. If storage is disabled, use the tools online.";return
  }
  const job=busy=new AbortController();job.kind=kind;job.setup=setup;
  video.pause();lockJob(true);const start=trimStart(),end=trimEnd(),generation=S.generation,script=val("script");
@@ -782,31 +785,38 @@ async function runAI(kind,setup=false){
     if(script==="hinglish")words.forEach(w=>w.text=toHinglish(w.text));
     const generated=group(words,num("wpc"));generated.forEach(c=>c.end=Math.min(end,c.end));
     S.cues=S.cues.filter(c=>c.end<=start||c.start>=end).concat(generated).sort((a,b)=>a.start-b.start);
-    renderCues();jump(words[0].start+.02);changed();notifyJob(generated.length+" captions ready. Open Captions to edit.",1);
+    renderCues();jump(words[0].start+.02);changed();notifyJob(generated.length+" captions ready. Review names and technical terms in Captions.",1);
     $("#results").replaceChildren();
    }
   }
   check(job);
   if(setup){byId('model').value=kind==="face"?val("model"):kind;notifyJob("Loaded. Checking cached files…");const ready=await refreshSetup();notifyJob(ready.has(kind)?"Model files saved. You can close this panel.":"Loaded for this session. Offline storage could not be verified.")}
  }catch(e){
+  if(setup)await refreshSetup();
   notifyJob(job.signal.aborted?"Cancelled.":String(e.message||e).slice(0,210))
  }finally{busy=null;lockJob(false)}
 }
 $("#transcribe").onclick=()=>runAI(val("model"));
 $("#track").onclick=()=>runAI("face");
 $("#clearTrack").onclick=()=>{S.faces=[];changed();$("#trackStatus").textContent="Tracking removed."};
-let shellReady=false;
+let shellReady=false,refreshId=0;
 function connection(){
  $("#offline").classList.toggle("ready",shellReady);
  $("#offline span").textContent=!navigator.onLine?"Offline":shellReady?"Saved offline":"Offline setup";
 }
 async function refreshSetup(){
+ const version=++refreshId;
+ let remaining="";
+ try{
+   const {quota,usage}=await navigator.storage.estimate();
+   if(quota>0)remaining=" About "+Math.max(0,Math.floor((quota-usage)/1048576)).toLocaleString()+" MB available to this site."
+ }catch{}
  const cache=window.caches?await caches.open(runtimeCache).catch(()=>null):null;
- $("#appState").textContent=shellReady?"Editor and sample saved on this device.":"Editor files are not confirmed yet. Stay online during the first visit.";
- const models=$("#models"),ready=new Set();models.replaceChildren();
+ $("#appState").textContent=(shellReady?"Editor and sample saved on this device.":"Preparing the offline editor. Keep this page open.")+remaining;
+ const models=document.createDocumentFragment(),ready=new Set();
  for(const [i,id] of modelIds.entries()){
   const assets=modelAssets(id);
-  const stored=cache?(await Promise.all(assets.map(async url=>!!(await cache.match(url,{ignoreVary:true}))))).filter(Boolean).length:0;
+  const stored=cache?(await Promise.all(assets.map(async url=>(await cache.keys(url,{ignoreVary:true})).length>0))).filter(Boolean).length:0;
   const saved=stored===assets.length;
   if(saved)ready.add(id);
   const div=make("div","","line"),info=make("div",["Whisper Tiny","Whisper Base","Whisper Small","Face detector"][i]);
@@ -814,6 +824,7 @@ async function refreshSetup(){
   const btn=make("button",saved?"Load":"Prepare");btn.onclick=()=>runAI(id,true);btn.disabled=!!busy;
   div.append(info,btn);models.append(div)
  }
+ if(version===refreshId)$("#models").replaceChildren(models);
  return ready
 }
 $("#offline").onclick=$("#setup").onclick=()=>{
@@ -823,14 +834,14 @@ $("#offline").onclick=$("#setup").onclick=()=>{
 addEventListener("online",connection);addEventListener("offline",connection);connection();
 if("serviceWorker" in navigator){
  async function checkShell(){
-   const name="shortsstudio-v112";
+   const name="shortsstudio-v113";
    if(!(await caches.keys()).includes(name))return;
    const cache=await caches.open(name);
    shellReady=!!(await cache.match(new URL("app.js",location.href)))&&!!(await cache.match(new URL(mediaPath,location.href)));
    connection();if(dialog.open&&!busy)refreshSetup()
  }
  navigator.serviceWorker.addEventListener("controllerchange",()=>checkShell().catch(()=>{}));
- navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(checkShell).catch(()=>{});
+ navigator.serviceWorker.register("sw.js?v=11.3",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(checkShell).catch(()=>{});
 }
 
 
