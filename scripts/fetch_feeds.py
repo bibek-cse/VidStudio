@@ -38,6 +38,39 @@ TOPICS = {
 }
 
 
+# ---------- automatic reel hooks ----------
+HOOKS_FILE = os.path.join(ROOT, "data", "hooks.json")   # hand-written overrides (Hinglish)
+EMPH = ["नाम", "जप", "राधा", "भक्ति", "भगवान", "प्रभु", "मन", "प्रेम", "सच्चा", "सच्चे", "माता", "पिता", "कर्म", "क्रोध",
+        "सुख", "दुख", "दुःख", "शांति", "भाग्य", "पाप", "जीवन", "सत्य", "संत", "शरण", "बचपन", "झूठ", "अमीर", "गलती", "निराश"]
+EMOJI = {"naam": "📿", "bhakti": "🙏", "mind": "🧠", "parents": "❤️", "love": "❤️", "youth": "📱", "anger": "🔥", "karma": "⚖️"}
+
+
+def clean_title(title):
+    t = re.sub(r"#\S+", " ", title)
+    t = re.sub(r"\|?\s*Bhajan\s*Marg\s*$", " ", t, flags=re.I)
+    t = re.sub(r"/?\s*Shri Hit Premanand.*$", " ", t, flags=re.I)
+    return re.sub(r"\s+", " ", t).strip(" |-/")
+
+
+def auto_hook(title, topics):
+    t = clean_title(title) or title
+    m = re.match(r"#(\d+)\b.*Ekantik", title, flags=re.I) or re.search(r"Ekantik Vartalaap\D{0,4}(\d+)", t, flags=re.I)
+    if m:
+        return f"Ekantik Vartalaap *{m.group(1)} 🙏"
+    words = t.split()
+    if len(words) > 8:  # cut at the first natural break, else keep 7 words
+        cut = next((i + 1 for i, w in enumerate(words[:9]) if w[-1:] in "?!।|" or (w[-1:] == "," and i >= 5)), None)
+        words = words[:cut] if cut and cut >= 3 else words[:7] + ["…"]
+    bare = [re.sub(r"[^\w\u0900-\u097F]", "", w) for w in words]
+    idx = next((i for i, b in enumerate(bare) if any(b.startswith(e) for e in EMPH)), None)
+    if idx is None:
+        idx = max(range(len(bare)), key=lambda i: len(bare[i])) if bare else 0
+    words[idx] = "*" + words[idx]
+    emoji = EMOJI.get(topics[0], "✨") if topics else "✨"
+    hook = " ".join(words)
+    return hook if re.search(r"[\U0001F300-\U0001FAFF]", hook) else f"{hook} {emoji}"
+
+
 def clean_for_tags(title):
     t = re.sub(r"#\S+", " ", title)
     t = re.sub(r"bhajan\s*marg", " ", t, flags=re.I)
@@ -104,6 +137,11 @@ def main():
     except (FileNotFoundError, json.JSONDecodeError):
         data = {"videos": []}
     known = {v["id"]: v for v in data.get("videos", [])}
+    try:
+        with open(HOOKS_FILE, encoding="utf-8") as f:
+            overrides = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        overrides = {}
 
     ok = 0
     for ch in CHANNELS:
@@ -116,6 +154,9 @@ def main():
         except Exception as exc:  # keep going if one feed fails
             print(f"feed failed for {ch['handle']}: {exc}", file=sys.stderr)
 
+    for v in known.values():
+        v["topics"] = tag(v["title"])
+        v["hook"] = overrides.get(v["id"]) or auto_hook(v["title"], v["topics"])
     videos = sorted(known.values(), key=lambda v: v.get("published") or "", reverse=True)[:MAX_VIDEOS]
     out = {
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
